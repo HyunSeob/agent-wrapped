@@ -483,12 +483,6 @@ const DATA = {"year": 2026, "generated_at": "2026-12-08T09:30:00", "date_range":
   const btnPause = document.getElementById('btnPause');
   const SHARED = window.__SHARED_STORY__ || null;
   document.getElementById('hudYear').textContent = DATA.year;
-  if (SHARED) {
-    const hb = document.getElementById('hudBrand');
-    if (hb && SHARED.handle) hb.innerHTML = `${esc(SHARED.handle)} · Agent Wrapped <b id="hudYear">${DATA.year}</b>`;
-    const cta = document.getElementById('hudBuildCta');
-    if (cta) cta.hidden = false;
-  }
 
   // ── Small utilities ────────────────────────────────────────────────
   function mulberry32(a) {
@@ -513,6 +507,12 @@ const DATA = {"year": 2026, "generated_at": "2026-12-08T09:30:00", "date_range":
   document.getElementById('grain').style.backgroundImage = 'url(' + makeGrainTile(140, 200, 11).toDataURL('image/png') + ')';
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  if (SHARED) {
+    const hb = document.getElementById('hudBrand');
+    if (hb && SHARED.handle) hb.innerHTML = `${esc(SHARED.handle)} · Agent Wrapped <b id="hudYear">${DATA.year}</b>`;
+    const cta = document.getElementById('hudBuildCta');
+    if (cta) cta.hidden = false;
+  }
   const fmtInt = n => Math.round(Number(n) || 0).toLocaleString('en-US');
   const fmtH = n => (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const fmtHr = n => { n = Number(n) || 0; return (n >= 100 ? fmtInt(n) : fmtH(n).replace(/\.0$/, '')) + 'h'; };
