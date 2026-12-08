@@ -20,6 +20,7 @@ SKIP_PROMPT_PREFIXES = (
     "[Artifact comment",
     "Base directory for this skill:",
     "You are running",
+    "# AGENTS.md",
 )
 
 AGENT_META = {

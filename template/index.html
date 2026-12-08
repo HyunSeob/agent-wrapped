@@ -51,17 +51,16 @@ i { font-style: normal; }
   container-type: size;
   isolation: isolate;
   background: var(--ink);
-  transition: background-color 0.5s var(--ease-out), color 0.5s var(--ease-out);
 }
 @media (max-width: 540px) {
   .viewport { padding: 0; }
   .phone { width: min(100vw, calc(100dvh * 9 / 16)); max-width: none; box-shadow: none; }
 }
 
-.phone.theme-ink      { background: var(--ink);      color: var(--paper); --bg: var(--ink);      --fg: var(--paper); --muted: rgba(245,241,234,.56); --line: rgba(245,241,234,.16); --accent: var(--clay); }
-.phone.theme-obsidian { background: var(--obsidian); color: var(--paper); --bg: var(--obsidian); --fg: var(--paper); --muted: rgba(245,241,234,.56); --line: rgba(245,241,234,.16); --accent: var(--clay); }
-.phone.theme-paper    { background: var(--paper);    color: var(--ink);   --bg: var(--paper);    --fg: var(--ink);   --muted: rgba(25,24,23,.56);    --line: rgba(25,24,23,.16);    --accent: var(--clay-deep); }
-.phone.theme-clay     { background: var(--clay);     color: var(--ink);   --bg: var(--clay);     --fg: var(--ink);   --muted: rgba(25,24,23,.66);    --line: rgba(25,24,23,.24);    --accent: var(--ink); }
+.theme-ink      { background: var(--ink);      color: var(--paper); --bg: var(--ink);      --fg: var(--paper); --muted: rgba(245,241,234,.56); --line: rgba(245,241,234,.16); --accent: var(--clay); }
+.theme-obsidian { background: var(--obsidian); color: var(--paper); --bg: var(--obsidian); --fg: var(--paper); --muted: rgba(245,241,234,.56); --line: rgba(245,241,234,.16); --accent: var(--clay); }
+.theme-paper    { background: var(--paper);    color: var(--ink);   --bg: var(--paper);    --fg: var(--ink);   --muted: rgba(25,24,23,.56);    --line: rgba(25,24,23,.16);    --accent: var(--clay-deep); }
+.theme-clay     { background: var(--clay);     color: var(--ink);   --bg: var(--clay);     --fg: var(--ink);   --muted: rgba(25,24,23,.66);    --line: rgba(25,24,23,.24);    --accent: var(--ink); }
 
 .grain { position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: .032; background-size: 150px 150px; }
 
@@ -97,10 +96,19 @@ i { font-style: normal; }
 
 .stage {
   position: absolute; inset: 0; z-index: 5;
-  padding: 11.6cqw 6cqw 8.8cqw;
-  display: flex; flex-direction: column;
+  overflow: hidden;
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
+.card-layer {
+  position: absolute; inset: 0;
+  padding: 11.6cqw 6cqw 8.8cqw;
+  display: flex; flex-direction: column;
+  background: var(--bg); color: var(--fg);
+}
+.card-layer.prev { z-index: 1; pointer-events: none; }
+.card-layer.curr { z-index: 2; }
+.card-layer.entering { animation: cardIn .22s var(--ease-out) both; }
+@keyframes cardIn { from { opacity: 0; } to { opacity: 1; } }
 .card { flex: 1; display: flex; flex-direction: column; position: relative; min-height: 0; }
 
 /* ── Motion ───────────────────────────────────────────────────────── */
@@ -642,7 +650,7 @@ const DATA = /*__WRAPPED_DATA__*/null;
       const r = step * 0.37 * (q < 1 ? easeOut(q, 3) * (1 + 0.14 * Math.sin(q * Math.PI)) : 1);
       if (r <= 0.2) { ctx.arc(x, y, step * 0.06, 0, Math.PI * 2); ctx.fillStyle = rgba(PAPER, 0.16); ctx.fill(); continue; }
       ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = q > 0.55 ? (d.color || PAPER) : PAPER;
+      ctx.fillStyle = mix(PAPER, d.color || PAPER, smooth(0.2, 0.72, q));
       ctx.fill();
     }
   }
@@ -2185,7 +2193,7 @@ const DATA = /*__WRAPPED_DATA__*/null;
   // The ten cards
   // ══════════════════════════════════════════════════════════════════
   const mast = (no, left, right, d) =>
-    `<div class="mast a fade"${D(d || 40)}><span><span class="no">${no}</span>${left}</span><span class="r">${right || ''}</span></div>`;
+    `<div class="mast"${d ? ` style="--d:${d}ms"` : ''}><span><span class="no">${no}</span>${left}</span><span class="r">${right || ''}</span></div>`;
   const dnaBar = d => {
     const sum = DNA_KEYS.reduce((s, [k]) => s + ((d || {})[k] || 0), 0) || 1;
     return DNA_KEYS.map(([k]) => ((d || {})[k] || 0) > 0
@@ -2215,18 +2223,18 @@ const DATA = /*__WRAPPED_DATA__*/null;
         return `<div class="card">
           ${mast('01', 'The year in agents', esc(RANGE))}
           <canvas class="dot-canvas" id="dotYear"></canvas>
-          <div class="cover-key a fade"${D(1300)}>
+          <div class="cover-key a fade"${D(320)}>
             <span class="label">One dot ≈ ${(100 / YEAR_DOTS.lit).toFixed(1)}% of agent-hours</span>
             <span class="legend">${agentLegend(AGENTS.filter((a, i) => YEAR_DOTS.counts[i] > 0))}</span>
           </div>
-          <h1 class="headline a line" style="margin-top:6cqw"${D(700)}>${hook}</h1>
+          <h1 class="headline a line" style="margin-top:6cqw"${D(120)}>${hook}</h1>
           <div class="sp"></div>
-          <div class="label a fade"${D(1400)}>In this issue</div>
+          <div class="label a fade"${D(360)}>In this issue</div>
           <div class="toc">
-            ${toc.map((r, i) => `<div class="toc-row a${r[2] === 'sealed' ? ' sealed' : ''}"${D(1450 + i * 70)}>
+            ${toc.map((r, i) => `<div class="toc-row a${r[2] === 'sealed' ? ' sealed' : ''}"${D(400 + i * 45)}>
               <span class="n">${r[0]}</span><span>${r[1]}</span><span class="lead"></span><span class="v">${r[2]}</span></div>`).join('')}
           </div>
-          <div class="cover-foot label a fade"${D(2100)}>
+          <div class="cover-foot label a fade"${D(800)}>
             <span>${fmtInt(T.sessions)} sessions read locally · nothing uploaded</span><span class="go">Tap →</span>
           </div>
         </div>`;
@@ -2243,34 +2251,34 @@ const DATA = /*__WRAPPED_DATA__*/null;
         const youPct = Math.max(1.5, (T.hours_together / Math.max(T.agent_hours, 0.1)) * 100);
         return `<div class="card">
           ${mast('02', 'Leverage', `${fmtInt(T.sessions)} sessions`)}
-          <h2 class="headline a line"${D(120)}>Your time <em>vs.</em> agent time.</h2>
+          <h2 class="headline a line"${D(0)}>Your time <em>vs.</em> agent time.</h2>
           <div class="vs">
-            <div class="a"${D(320)}>
+            <div class="a"${D(80)}>
               <div class="vs-top">
                 <div><div class="who">Your time</div><div class="what">Hours you were at the desk, prompting</div></div>
                 <div class="val figure-num"><span id="odoYou">0</span><small>h</small></div>
               </div>
-              <div class="vs-bar"><i class="grow-x" style="width:${youPct.toFixed(2)}%;background:var(--fg);--d:520ms"></i></div>
+              <div class="vs-bar"><i class="grow-x" style="width:${youPct.toFixed(2)}%;background:var(--fg);--d:180ms"></i></div>
             </div>
-            <div class="a"${D(480)}>
+            <div class="a"${D(160)}>
               <div class="vs-top">
                 <div><div class="who" style="color:var(--clay)">Agent time</div><div class="what">Runtime of every agent session, added up</div></div>
                 <div class="val figure-num" style="color:var(--clay)"><span id="odoAgents">0</span><small>h</small></div>
               </div>
-              <div class="vs-bar grow-x" style="--d:760ms">${AGENTS.map(a => `<i style="flex:${Math.max(1, Math.round(a.share * 1000))} 1 0;background:${a.color}"></i>`).join('')}</div>
+              <div class="vs-bar grow-x" style="--d:260ms">${AGENTS.map(a => `<i style="flex:${Math.max(1, Math.round(a.share * 1000))} 1 0;background:${a.color}"></i>`).join('')}</div>
             </div>
           </div>
-          <div class="vs-eq a"${D(760)}>
+          <div class="vs-eq a"${D(260)}>
             <div class="x figure-num"><span id="odoLev">0</span><small>×</small></div>
             <p class="note">For every hour you put in, your agents put in <b>${T.leverage}</b>. That only works because they run <b>side by side</b> — at the peak, ${peak} sessions at once.</p>
           </div>
-          <div class="fig-head a fade"${D(980)}>
+          <div class="fig-head a fade"${D(340)}>
             <span class="label"><b>Your busiest 10 minutes</b> · ${fmtDate(pw.start)}</span>
             <span class="label">${peak} sessions live</span>
           </div>
-          <div class="cv a fade" style="margin-top:1.8cqw"${D(1000)}><canvas id="ganttCanvas"></canvas></div>
-          <div class="legend a fade" style="margin-top:1.6cqw"${D(1100)}>${agentLegend(AGENTS.filter(a => (pw.lanes || []).some(l => l.agent === a.id)))}<span class="k">one bar = one live session</span></div>
-          <div class="foot-facts a"${D(1250)}>
+          <div class="cv a fade" style="margin-top:1.8cqw"${D(360)}><canvas id="ganttCanvas"></canvas></div>
+          <div class="legend a fade" style="margin-top:1.6cqw"${D(440)}>${agentLegend(AGENTS.filter(a => (pw.lanes || []).some(l => l.agent === a.id)))}<span class="k">one bar = one live session</span></div>
+          <div class="foot-facts a"${D(500)}>
             <div class="fact"><div class="v figure-num">${fmtCompact(T.tokens_total)}</div><div class="label l">Tokens · <b>${CACHE_PCT}% cache reads</b></div></div>
             <div class="fact"><div class="v figure-num">${fmtUsd(T.api_cost_usd)}</div><div class="label l">API-price estimate</div></div>
           </div>
@@ -2294,11 +2302,11 @@ const DATA = /*__WRAPPED_DATA__*/null;
           : `${esc(TOP_AGENT.name)} ran <em>${fmtPct(TOP_AGENT.share)} of the hours.</em>`;
         return `<div class="card">
           ${mast('03', 'The roster', 'Agent-hours per day')}
-          <h2 class="headline a line"${D(120)}>${head}</h2>
-          <div class="cv a fade" style="margin-top:4.6cqw"${D(360)}><canvas id="shiftCanvas"></canvas></div>
+          <h2 class="headline a line"${D(0)}>${head}</h2>
+          <div class="cv a fade" style="margin-top:4.6cqw"${D(80)}><canvas id="shiftCanvas"></canvas></div>
           <div class="roster" style="margin-top:3.4cqw">
             ${AGENTS.map((a, i) => `
-              <div class="roster-row a"${D(700 + i * 90)}>
+              <div class="roster-row a"${D(160 + i * 60)}>
                 <span class="sw" style="background:${a.color}"></span>
                 <div class="nm">${esc(a.name)}<span class="sub">${fmtInt(a.sessions)} ${a.sessions === 1 ? 'session' : 'sessions'} · ${a.tokens ? fmtCompact(a.tokens) + ' tokens' : 'tokens not logged'}</span></div>
                 <div class="hrs">${fmtH(a.agent_hours)}h</div>
@@ -2317,22 +2325,22 @@ const DATA = /*__WRAPPED_DATA__*/null;
         const primary = ROLES.slice(0, 5), rest = ROLES.slice(5);
         return `<div class="card">
           ${mast('04', 'Model roles', `All ${ROLES.length} active models`)}
-          <h2 class="headline a line"${D(120)}>What each model <em>actually did.</em></h2>
-          <div class="dna-key a fade"${D(300)}>
+          <h2 class="headline a line"${D(0)}>What each model <em>actually did.</em></h2>
+          <div class="dna-key a fade"${D(60)}>
             <span class="label">Bar = its tool calls</span>
             <span class="legend">${DNA_KEYS.map(([k, l]) => `<span class="k"><i class="sq" style="background:${DNA_COLORS[k]}"></i>${l}</span>`).join('')}</span>
           </div>
           <div class="models">
-            ${primary.map((m, i) => `<div class="model a"${D(380 + i * 100)}>
+            ${primary.map((m, i) => `<div class="model a"${D(100 + i * 65)}>
               <div class="model-top">
                 <div class="model-name"><span class="sw" style="background:${m.color}"></span><span class="nm">${esc(m.name)}</span><span class="sh">${fmtPct(m.share)}</span></div>
                 <span class="model-role">${esc(m.role_title)}</span>
               </div>
               <div class="model-proof">${esc(m.proof)}</div>
-              <div class="dna grow-x"${D(520 + i * 100)}>${dnaBar(m.dna)}</div>
+              <div class="dna grow-x"${D(180 + i * 65)}>${dnaBar(m.dna)}</div>
             </div>`).join('')}
           </div>
-          ${rest.length ? `<div class="rotation a fade"${D(1000)}>
+          ${rest.length ? `<div class="rotation a fade"${D(440)}>
             <div class="label">Also in rotation · ${rest.length} more</div>
             <div class="rotation-grid">
               ${rest.map(m => `<div class="rot">
@@ -2355,25 +2363,25 @@ const DATA = /*__WRAPPED_DATA__*/null;
         const scale = HOUR_STEPS.map(s => `<i style="background:${mix(PAPER, TOP_AGENT.color || CLAY, s[1])}"></i>`).join('');
         return `<div class="card">
           ${mast('05', 'The streak', `${T.active_days} active days of ${T.span_days}`)}
-          <div class="streak-hero a"${D(140)}>
+          <div class="streak-hero a"${D(0)}>
             <div class="big figure-num" id="odoStreak">0</div>
             <div class="txt">
               <div class="t">days <em class="serif-it">in a row</em></div>
               <div class="label" style="margin-top:1.8cqw">${fmtDate(T.streak_start)} → ${fmtDate(T.streak_end)} · ${running ? 'still going' : 'unbroken'}</div>
             </div>
           </div>
-          <div class="cv a fade" style="margin-top:2.4cqw"${D(320)}><canvas id="heatCanvas"></canvas></div>
-          <div class="cal-key hair a fade" style="margin-top:1.6cqw"${D(900)}>
+          <div class="cv a fade" style="margin-top:2.4cqw"${D(80)}><canvas id="heatCanvas"></canvas></div>
+          <div class="cal-key hair a fade" style="margin-top:1.6cqw"${D(260)}>
             <span class="label">Color · lead agent</span>
             <span class="legend">${agentLegend(AGENTS.filter(a => (dad[a.id] || 0) > 0), a => dad[a.id] + 'd')}</span>
             <span class="scale"><i class="ul"></i>streak</span>
           </div>
-          <div class="cal-key a fade"${D(980)}>
+          <div class="cal-key a fade"${D(320)}>
             <span class="label">Depth · your hours</span>
             <span class="scale">&lt;2h ${scale} 12h+</span>
             <span class="scale"><i class="pk"></i>busiest day</span>
           </div>
-          <div class="facts-3 a"${D(1100)}>
+          <div class="facts-3 a"${D(380)}>
             <div class="fact"><div class="v figure-num">${fmtDate(bd.date)}</div><div class="label l">Busiest day</div></div>
             <div class="fact"><div class="v figure-num">${bd.hours || 0}h</div><div class="label l">${fmtInt(bd.prompts)} prompts</div></div>
             <div class="fact"><div class="v figure-num">${esc(AGENT_SHORT[bd.agent] || '—')}</div><div class="label l">Led that day</div></div>
@@ -2405,14 +2413,14 @@ const DATA = /*__WRAPPED_DATA__*/null;
         const present = AGENTS.filter(a => HOUR_AGENTS.some(o => (o[a.id] || 0) > 0));
         return `<div class="card">
           ${mast('06', '24-hour rhythm', 'Stacked by agent')}
-          <h2 class="headline a line"${D(120)}>${head}</h2>
+          <h2 class="headline a line"${D(0)}>${head}</h2>
           <div class="clock-wrap">${buildClockSVG()}</div>
-          <div class="legend a fade" style="justify-content:center"${D(1000)}>
+          <div class="legend a fade" style="justify-content:center"${D(320)}>
             <span class="k"><i class="sq" style="background:${PAPER}"></i>You, inside</span>
             ${agentLegend(present)}
           </div>
-          <p class="note a" style="margin-top:2.4cqw"${D(1100)}>Inside the ring: <b>your</b> hours at the desk. Outside: agent runtime, stacked by agent. Your agents peaked at <b>${hourLabel(aPeak)}</b> (◦) — and between midnight and 6 AM they ran <b>${fmtHr(agNight)}</b> to your <b>${fmtHr(youNight)}</b>.</p>
-          <div class="dayparts a"${D(1250)}>
+          <p class="note a" style="margin-top:2.4cqw"${D(380)}>Inside the ring: <b>your</b> hours at the desk. Outside: agent runtime, stacked by agent. Your agents peaked at <b>${hourLabel(aPeak)}</b> (◦) — and between midnight and 6 AM they ran <b>${fmtHr(agNight)}</b> to your <b>${fmtHr(youNight)}</b>.</p>
+          <div class="dayparts a"${D(440)}>
             ${parts.map(([n, r, a, b]) => `<div class="daypart">
               <div class="label"><b>${n}</b></div>
               <div class="v figure-num">${Math.round(sumArr(HOUR_YOU.slice(a, b)) / youTot * 100)}%</div>
@@ -2435,21 +2443,21 @@ const DATA = /*__WRAPPED_DATA__*/null;
           : `<em>${esc(top.name)}</em> was home base.`;
         return `<div class="card">
           ${mast('07', 'Workspaces', `${fmtInt(T.projects)} detected`)}
-          <h2 class="headline a line"${D(120)}>${head}</h2>
-          <p class="note a" style="margin-top:2.6cqw"${D(300)}><b>${fmtH(top.hours)}h</b> of agent time in ${esc(top.name)}${ret.name !== top.name ? `; <b>${fmtInt(ret.sessions)}</b> separate sessions in ${esc(ret.name)}, the most of any folder` : ''}.</p>
+          <h2 class="headline a line"${D(0)}>${head}</h2>
+          <p class="note a" style="margin-top:2.6cqw"${D(80)}><b>${fmtH(top.hours)}h</b> of agent time in ${esc(top.name)}${ret.name !== top.name ? `; <b>${fmtInt(ret.sessions)}</b> separate sessions in ${esc(ret.name)}, the most of any folder` : ''}.</p>
           <div class="projects">
             ${PROJS.slice(0, 6).map((p, i) => {
               const parts = Object.entries(p.agents || {}).sort((a, b) => b[1] - a[1]);
-              return `<div class="proj a"${D(380 + i * 90)}>
+              return `<div class="proj a"${D(120 + i * 55)}>
                 <div class="proj-top"><span class="rk">0${i + 1}</span><span class="nm">${esc(p.name)}</span><span class="hr">${fmtH(p.hours)}h</span></div>
-                <div class="proj-track"><div class="proj-bar grow-x" style="width:${Math.max(1.5, (p.hours / maxH) * 100).toFixed(2)}%;--d:${520 + i * 90}ms">
+                <div class="proj-track"><div class="proj-bar grow-x" style="width:${Math.max(1.5, (p.hours / maxH) * 100).toFixed(2)}%;--d:${200 + i * 55}ms">
                   ${parts.map(([aid, h]) => `<i style="flex:${Math.max(1, Math.round(h * 100))} 1 0;background:${AGENT_COLORS[aid] || CLAY}"></i>`).join('')}
                 </div></div>
                 <div class="proj-sub">${fmtInt(p.sessions)} sessions · ${parts.filter(([, h]) => h >= 0.5).map(([aid, h]) => `${esc(AGENT_SHORT[aid] || aid)} ${fmtHr(h)}`).join(' · ')}</div>
               </div>`;
             }).join('')}
           </div>
-          <div class="legend hair a fade" style="padding-top:1.8cqw"${D(1000)}>${agentLegend()}<span class="k">bar length = agent-hours</span></div>
+          <div class="legend hair a fade" style="padding-top:1.8cqw"${D(460)}>${agentLegend()}<span class="k">bar length = agent-hours</span></div>
         </div>`;
       }
     },
@@ -2469,21 +2477,21 @@ const DATA = /*__WRAPPED_DATA__*/null;
         const inSit = (LF.agents || []).map(aid => ({ id: aid, short: AGENT_SHORT[aid] || aid, color: AGENT_COLORS[aid] || PAPER }));
         return `<div class="card">
           ${mast('08', 'The longest sitting', fmtDate(LF.start))}
-          <h2 class="headline a line"${D(120)}>${head}</h2>
-          <div class="sit-facts a"${D(360)}>
+          <h2 class="headline a line"${D(0)}>${head}</h2>
+          <div class="sit-facts a"${D(90)}>
             <div class="big figure-num">${LF.hours}<small>h</small></div>
             <div class="txt">${fmtTime(LF.start)} → ${fmtTime(LF.end)}<br>${fmtInt(LF.prompts)} prompts — one every ${every.toFixed(1)} min${LF.project ? `<br>in ${esc(LF.project)}` : ''}</div>
           </div>
           <div class="quote">
-            ${LF.first_prompt ? `<div class="quote-head a fade"${D(560)}>
+            ${LF.first_prompt ? `<div class="quote-head a fade"${D(160)}>
               <span class="label" style="color:var(--ink)">It opened with · ${fmtTime(LF.start)}</span>
               <button class="quote-btn" id="btnBlur">Hide text</button>
             </div>
-            <div class="quote-body a"${D(620)}>
+            <div class="quote-body a"${D(200)}>
               <div class="quote-text${qCls}" id="quoteText">${esc(LF.first_prompt)}</div>
             </div>` : ''}
           </div>
-          <div class="band a fade"${D(820)}>
+          <div class="band a fade"${D(280)}>
             <div class="band-head">
               <span class="label"><b>Every prompt</b> · real timestamps</span>
               <span class="legend">${agentLegend(inSit, a => ac[a.id] || '')}</span>
@@ -2521,7 +2529,7 @@ const DATA = /*__WRAPPED_DATA__*/null;
         return `<div class="card">
           ${mast('09', 'Your archetype', 'Tap the card to flip')}
           <div class="col-wrap" id="colWrap">
-            <div class="col-pop a pop"${D(160)}>
+            <div class="col-pop">
               <div class="col-tilt" id="colTilt">
                 <div class="collectible${Q.has('flip') ? ' flipped' : ''}" id="collectibleCard" data-noadvance>
                   <div class="col-face col-front"><canvas id="colCanvas"></canvas><i class="sheen"></i></div>
@@ -2544,7 +2552,7 @@ const DATA = /*__WRAPPED_DATA__*/null;
               </div>
             </div>
           </div>
-          <p class="col-cap a"${D(700)}>${esc(ARCH.line)}</p>
+          <p class="col-cap a"${D(260)}>${esc(ARCH.line)}</p>
         </div>`;
       },
       mount() {
@@ -2574,7 +2582,7 @@ const DATA = /*__WRAPPED_DATA__*/null;
       render() {
         return `<div class="card">
           ${mast('10', 'Take it with you', 'Rendered on this device')}
-          <div class="studio-bar a fade"${D(100)}>
+          <div class="studio-bar">
             <div class="tabs" id="modeSeg">
               <button class="tab ${posterMode === 'collectible' ? 'active' : ''}" data-mode="collectible">Card</button>
               <button class="tab ${posterMode === 'stats' ? 'active' : ''}" data-mode="stats">Stats</button>
@@ -2587,8 +2595,8 @@ const DATA = /*__WRAPPED_DATA__*/null;
               <button class="tog ${hideProjects ? 'on' : ''}" id="togProj">Hide dir</button>
             </div>
           </div>
-          <div class="poster-stage a pop"${D(200)}><canvas class="poster-canvas" id="posterCanvas"></canvas></div>
-          <div class="poster-actions a"${D(320)}>
+          <div class="poster-stage"><canvas class="poster-canvas" id="posterCanvas"></canvas></div>
+          <div class="poster-actions">
             <div class="poster-btns">
               <button class="btn-primary" id="btnSavePng"><span>Download PNG</span><span class="dim" id="posterDim"></span></button>
               <button class="btn-sec" id="btnSaveVideo">Save Video</button>
@@ -2761,9 +2769,11 @@ const DATA = /*__WRAPPED_DATA__*/null;
     rafId = requestAnimationFrame(updateProgress);
   }
 
+  let fadeTimer = null;
   function showCard(idx) {
     idx = Math.max(0, Math.min(CARDS.length - 1, idx));
     if (rafId) cancelAnimationFrame(rafId);
+    if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
     cleanupFns.forEach(fn => { try { fn(); } catch (_) {} });
     cleanupFns = []; redrawFns = [];
 
@@ -2776,7 +2786,23 @@ const DATA = /*__WRAPPED_DATA__*/null;
     footIdx.textContent = `${String(curIdx + 1).padStart(2, '0')} / ${String(CARDS.length).padStart(2, '0')}`;
     barsEl.querySelectorAll('.bar > i').forEach((f, i) => { f.style.transform = `scaleX(${i < curIdx ? 1 : 0})`; });
 
-    stage.innerHTML = card.render();
+    // True crossfade: keep the outgoing card underneath for 220ms while the new card fades in on top.
+    stage.querySelectorAll('.card-layer.prev').forEach(n => n.remove());
+    const prev = stage.querySelector('.card-layer.curr');
+    if (prev && !STILL) {
+      prev.classList.remove('curr', 'entering');
+      prev.classList.add('prev');
+      prev.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+      fadeTimer = setTimeout(() => { prev.remove(); fadeTimer = null; }, 240);
+    } else if (prev) {
+      prev.remove();
+    }
+
+    const layer = document.createElement('div');
+    layer.className = `card-layer theme-${card.theme} curr` + (prev && !STILL ? ' entering' : '');
+    layer.innerHTML = card.render();
+    stage.appendChild(layer);
+
     if (card.mount) card.mount();
     const last = curIdx === CARDS.length - 1;
     if (STILL || last) barsEl.querySelectorAll('.bar > i')[curIdx].style.transform = 'scaleX(1)';
