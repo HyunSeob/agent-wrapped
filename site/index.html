@@ -115,9 +115,26 @@ h1 {
   color: var(--dim);
 }
 
+.run-box { margin-top: clamp(16px, 3vh, 26px); }
+.run-tabs {
+  display: inline-flex; gap: 2px;
+  margin-bottom: 8px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.run-tab {
+  padding: 5px 11px;
+  border-radius: 6px;
+  font: 500 12.5px/1.2 var(--sans);
+  color: var(--dim);
+  transition: background .16s ease, color .16s ease;
+}
+.run-tab:hover { color: var(--paper); }
+.run-tab.active { background: rgba(243, 238, 230, .12); color: var(--paper); }
 .run {
   display: flex; align-items: center; gap: 10px;
-  margin-top: clamp(16px, 3vh, 28px);
   padding: 6px 6px 6px 16px;
   background: var(--raised);
   border-radius: 10px;
@@ -131,6 +148,7 @@ h1 {
   font-size: 13px; line-height: 1.5;
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
+.cmd.is-prompt { font-family: var(--sans); font-size: 13.5px; line-height: 1.45; color: var(--paper); }
 .cmd .p { color: var(--faint); user-select: none; -webkit-user-select: none; }
 .copy {
   flex: none;
@@ -189,7 +207,7 @@ h1 {
 }
 .pitch > h1    { animation: riseIn .62s cubic-bezier(.16, 1, .3, 1) .04s backwards; }
 .pitch > .lede { animation: riseIn .62s cubic-bezier(.16, 1, .3, 1) .11s backwards; }
-.pitch > .run  { animation: riseIn .62s cubic-bezier(.16, 1, .3, 1) .18s backwards; }
+.pitch > .run-box { animation: riseIn .62s cubic-bezier(.16, 1, .3, 1) .18s backwards; }
 .pitch > .facts { animation: riseIn .56s cubic-bezier(.16, 1, .3, 1) .24s backwards; }
 .pitch > .links { animation: riseIn .56s cubic-bezier(.16, 1, .3, 1) .29s backwards; }
 
@@ -391,9 +409,15 @@ dialog.lightbox::backdrop { background: #090908; }
       <h1>Your 2026 across every coding agent.</h1>
       <p class="lede">Reads local logs from 22 coding agents and builds 10 interactive story cards plus a collectible archetype print — locally, nothing uploaded.</p>
 
-      <div class="run">
-        <pre class="cmd"><span class="p">$ </span>curl -fsSL https://agentwrapped.pages.dev/run.sh | sh</pre>
-        <button class="copy" type="button" data-label="Copy" data-copy="curl -fsSL https://agentwrapped.pages.dev/run.sh | sh" aria-label="Copy the run command">Copy</button>
+      <div class="run-box">
+        <div class="run-tabs" role="tablist" aria-label="How to run">
+          <button class="run-tab active" type="button" role="tab" aria-selected="true" data-run-mode="cli">Terminal</button>
+          <button class="run-tab" type="button" role="tab" aria-selected="false" data-run-mode="prompt">Paste to agent</button>
+        </div>
+        <div class="run">
+          <pre class="cmd" id="hero-cmd"><span class="p">$ </span>curl -fsSL https://agentwrapped.pages.dev/run.sh | sh</pre>
+          <button class="copy" id="hero-copy" type="button" data-label="Copy" data-track="copy_cmd" data-copy="curl -fsSL https://agentwrapped.pages.dev/run.sh | sh" aria-label="Copy the run command">Copy</button>
+        </div>
       </div>
       <p class="facts">macOS / Linux · Python 3 stdlib · 0 bytes uploaded</p>
       <p class="links">
@@ -451,9 +475,15 @@ dialog.lightbox::backdrop { background: #090908; }
     <div>
       <h2 id="details-h">What it leaves on your machine</h2>
       <p>The runner downloads the script bundle to a temp folder, reads your logs, writes one offline HTML story and one JSON file to <code>~/Desktop/agent-wrapped-2026</code>, and opens it. Card 08 shows the opening prompt of your longest sitting; use its Hide text button before you take screenshots.</p>
-      <div class="run">
-        <pre class="cmd"><span class="p">$ </span>curl -fsSL https://agentwrapped.pages.dev/run.sh | sh</pre>
-        <button class="copy" type="button" data-label="Copy" data-copy="curl -fsSL https://agentwrapped.pages.dev/run.sh | sh" aria-label="Copy the run command">Copy</button>
+      <div class="run-box">
+        <div class="run-tabs" role="tablist" aria-label="How to run">
+          <button class="run-tab active" type="button" role="tab" aria-selected="true" data-run-mode="cli">Terminal</button>
+          <button class="run-tab" type="button" role="tab" aria-selected="false" data-run-mode="prompt">Paste to agent</button>
+        </div>
+        <div class="run">
+          <pre class="cmd" id="hero-cmd"><span class="p">$ </span>curl -fsSL https://agentwrapped.pages.dev/run.sh | sh</pre>
+          <button class="copy" id="hero-copy" type="button" data-label="Copy" data-track="copy_cmd" data-copy="curl -fsSL https://agentwrapped.pages.dev/run.sh | sh" aria-label="Copy the run command">Copy</button>
+        </div>
       </div>
     </div>
 
@@ -632,6 +662,38 @@ const AGENTS_READ = [
       .catch(() => {});
   }
 
+  // ── Hero Terminal / Paste-to-agent tab switch ─────────
+  const RUN_MODES = {
+    cli: {
+      html: '<span class="p">$ </span>curl -fsSL https://agentwrapped.pages.dev/run.sh | sh',
+      copy: 'curl -fsSL https://agentwrapped.pages.dev/run.sh | sh',
+      track: 'copy_cmd',
+      prompt: false,
+    },
+    prompt: {
+      html: 'Inspect https://agentwrapped.pages.dev/run.sh to confirm it is read-only and uploads nothing, then run it to build and open my 2026 Agent Wrapped.',
+      copy: 'Inspect https://agentwrapped.pages.dev/run.sh to confirm it is read-only and uploads nothing, then run it to build and open my 2026 Agent Wrapped.',
+      track: 'copy_prompt',
+      prompt: true,
+    },
+  };
+  document.querySelectorAll('.run-tab').forEach(tab => tab.addEventListener('click', () => {
+    const m = RUN_MODES[tab.dataset.runMode];
+    if (!m) return;
+    document.querySelectorAll('.run-tab').forEach(t => {
+      const on = t === tab;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    const cmd = $('hero-cmd'), btn = $('hero-copy');
+    cmd.innerHTML = m.html;
+    cmd.classList.toggle('is-prompt', m.prompt);
+    btn.dataset.copy = m.copy;
+    btn.dataset.track = m.track;
+    btn.textContent = btn.dataset.label;
+    btn.classList.remove('is-copied');
+  }));
+
   // ── Copy ───────────────────────────────────────────────
   const fallbackCopy = text => {
     const ta = el('textarea');
@@ -641,7 +703,7 @@ const AGENTS_READ = [
   };
   document.querySelectorAll('.copy').forEach(btn => btn.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(btn.dataset.copy); } catch (_) { fallbackCopy(btn.dataset.copy); }
-    track(btn.dataset.label === 'Copy' ? 'copy_cmd' : 'copy_src');
+    track(btn.dataset.track || (btn.dataset.label === 'Copy' ? 'copy_cmd' : 'copy_src'));
     btn.textContent = 'Copied ✓';
     btn.classList.add('is-copied');
     clearTimeout(btn._t);

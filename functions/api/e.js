@@ -1,6 +1,7 @@
 const ALLOWED = new Set([
   'pageview',
   'copy_cmd',
+  'copy_prompt',
   'copy_src',
   'demo_open',
   'github_click',

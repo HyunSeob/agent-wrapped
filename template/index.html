@@ -848,16 +848,16 @@ const DATA = /*__WRAPPED_DATA__*/null;
       ctx.globalAlpha = 1;
     });
 
-    // Signature: an ink rule under every streak day, drawn day by day
+    // Signature: an ink rule on every streak day, drawn day by day
     const sc = cells.filter(c => c.streak);
     const lit = Math.ceil(sc.length * clamp01((elapsed - 700) / 1100));
-    const th = Math.max(1.6, gap * 0.42);
+    const th = cal ? Math.max(1.6, gap * 0.42) : Math.max(1.8, sq * 0.16);
     ctx.fillStyle = INK;
     for (let i = 0; i < lit; i++) {
       const c = sc[i], nx = sc[i + 1];
-      const joined = nx && i + 1 < lit && (cal ? nx.w === c.w : (nx.d === c.d + 1 && nx.w === c.w));
+      const joined = nx && i + 1 < lit && cal && nx.w === c.w;
       if (cal) ctx.fillRect(c.x, c.y + sq + (gap - th) / 2, sq + (joined ? gap : 0), th);
-      else ctx.fillRect(c.x + sq + (gap - th) / 2, c.y, th, sq + (joined ? gap : 0));
+      else ctx.fillRect(c.x, c.y + sq - th, sq, th);
     }
 
     // Busiest day
