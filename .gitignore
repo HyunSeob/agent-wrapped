@@ -4,5 +4,6 @@ scripts/build_ko_preview.py
 __pycache__/
 *.py[cod]
 .DS_Store
+.wrangler/
 .env
 .env.*

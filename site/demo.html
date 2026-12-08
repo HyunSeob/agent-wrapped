@@ -363,9 +363,10 @@ body.still .col-front::after { display: none; }
   display: inline-flex; align-items: center; justify-content: center;
   font: 600 2.6cqw/1 var(--sans); white-space: nowrap;
 }
-.poster-share { display: flex; align-items: center; justify-content: space-between; gap: 2.6cqw; padding-top: .2cqw; }
-.poster-share .share-grp { display: inline-flex; align-items: center; gap: 3.4cqw; }
-.btn-text { font: 600 2.05cqw/1 var(--sans); letter-spacing: .13em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: .45cqw; }
+.poster-share { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding-top: .2cqw; }
+.poster-share .share-grp { display: inline-flex; align-items: center; gap: 2.8cqw; }
+.btn-sec.recording { background: var(--clay); border-color: var(--clay); color: var(--ink); }
+.btn-text { font: 600 1.95cqw/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: .45cqw; white-space: nowrap; }
 
 </style>
 </head>
@@ -1918,6 +1919,263 @@ const DATA = {"year": 2026, "generated_at": "2026-12-08T09:30:00", "date_range":
     else drawStatsPoster(ctx, spec.w, spec.h, posterSize);
   }
 
+  // ── Fast-paced 9.8s editorial video reel (rendered directly on canvas) ─
+  const REEL_DUR = 9800;
+  function drawReelFrame(ctx, W, H, tMs) {
+    const S = Math.min(W, H), pad = S * 0.078, wide = W > H * 1.1;
+    const x0 = pad, x1 = W - pad, cw = x1 - x0, TAU = Math.PI * 2;
+    const serif = 'Newsreader, Georgia, serif', sans = 'Inter, sans-serif', mono = '"JetBrains Mono", monospace';
+    const small = S * 0.0175, track = small * 0.14;
+    const fine = (str, x, y, align, color, weight) => {
+      setText(ctx, `${weight || 600} ${small}px ${sans}`, color || PAPER, align || 'left', 'alphabetic', track);
+      ctx.fillText(str, align === 'right' ? x + track : x, y);
+    };
+    const progressBar = dark => {
+      const p = clamp01(tMs / REEL_DUR);
+      const bh = Math.max(4, S * 0.005);
+      ctx.fillStyle = dark ? rgba(PAPER, 0.14) : rgba(INK, 0.12);
+      ctx.fillRect(0, 0, W, bh);
+      ctx.fillStyle = dark ? PAPER : INK;
+      ctx.fillRect(0, 0, W * p, bh);
+    };
+    const head = (num, label, dark) => {
+      const fg = dark ? PAPER : INK, dim = dark ? rgba(PAPER, 0.56) : rgba(INK, 0.56);
+      const y = pad + small * 1.1;
+      fine(`${num}  ${label.toUpperCase()}`, x0, y, 'left', fg);
+      fine('AGENTWRAPPED.PAGES.DEV', x1, y, 'right', dim, 500);
+      ctx.fillStyle = dark ? rgba(PAPER, 0.18) : rgba(INK, 0.18);
+      ctx.fillRect(x0, y + small * 1.1, cw, 1.5);
+      return y + small * 2.4;
+    };
+
+    ctx.save();
+    // Beat 1: 0 – 1750ms · 2026 Dot-Matrix Flash
+    if (tMs < 1750) {
+      const p = clamp01(tMs / 1750);
+      ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+      const top = head('01', 'The Year in Agents', true);
+      const dotH = wide ? H * 0.40 : H * 0.27;
+      const dotW = Math.min(cw, dotH * 3.3);
+      const dotY = top + (H - top - pad - dotH) * 0.28;
+      ctx.save();
+      ctx.translate((W - dotW) / 2, dotY);
+      drawDotYear(ctx, dotW, dotH, clamp01(p / 0.72));
+      ctx.restore();
+
+      const textAlpha = easeOut(clamp01((p - 0.16) / 0.34), 3);
+      const lift = (1 - textAlpha) * S * 0.03;
+      ctx.globalAlpha = textAlpha;
+      const subY = dotY + dotH + S * (wide ? 0.11 : 0.13) + lift;
+      const headline = `${fmtInt(T.active_days)} days, ${AGENTS.length} coding ${AGENTS.length === 1 ? 'agent' : 'agents'}.`;
+      const hSize = fitSize(ctx, headline, s => `400 ${s}px ${serif}`, cw * 0.96, S * 0.082, -0.025);
+      setText(ctx, `400 ${hSize}px ${serif}`, PAPER, 'center', 'alphabetic', -hSize * 0.025);
+      ctx.fillText(headline, W / 2, subY);
+
+      setText(ctx, `italic 400 ${hSize * 0.72}px ${serif}`, rgba(PAPER, 0.72), 'center', 'alphabetic', -hSize * 0.01);
+      ctx.fillText('Here is how you split the work.', W / 2, subY + hSize * 1.08);
+
+      const ly = H - pad - small * 0.4;
+      const items = AGENTS.slice(0, 5);
+      setText(ctx, `600 ${small * 1.15}px ${sans}`, PAPER, 'left', 'alphabetic', 0);
+      const widths = items.map(a => small * 1.6 + ctx.measureText(a.short).width);
+      const gap = small * 2.2, totW = widths.reduce((s, w) => s + w, 0) + gap * Math.max(0, items.length - 1);
+      let gx = (W - totW) / 2;
+      items.forEach((a, i) => {
+        ctx.fillStyle = a.color; ctx.beginPath(); ctx.arc(gx + small * 0.5, ly - small * 0.42, small * 0.48, 0, TAU); ctx.fill();
+        ctx.fillStyle = PAPER; ctx.fillText(a.short, gx + small * 1.5, ly);
+        gx += widths[i] + gap;
+      });
+      ctx.globalAlpha = 1;
+      progressBar(true);
+    }
+    // Beat 2: 1750 – 3550ms · Your Time vs. Agent Time
+    else if (tMs < 3550) {
+      const p = clamp01((tMs - 1750) / 1800);
+      const countP = easeOut(clamp01(p / 0.62), 3);
+      ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+      const top = head('02', 'Your time vs. Agent time', true);
+      const bodyTop = top + S * (wide ? 0.08 : 0.11);
+
+      const bigS = S * (wide ? 0.165 : 0.19);
+      const midY = bodyTop + bigS * 0.96;
+      const pop = easeOut(clamp01((p - 0.06) / 0.42), 3);
+      ctx.save();
+      ctx.globalAlpha = pop;
+      const levStr = `${(T.leverage * countP).toFixed(1)}×`;
+      setText(ctx, `400 ${bigS * 1.12}px ${serif}`, CLAY, 'left', 'alphabetic', -bigS * 0.04);
+      ctx.fillText(levStr, x0, midY);
+      const levW = ctx.measureText(`${T.leverage}×`).width;
+      setText(ctx, `italic 400 ${S * 0.048}px ${serif}`, rgba(PAPER, 0.86), 'left', 'alphabetic', -S * 0.001);
+      if (levW + S * 0.38 <= cw) ctx.fillText('your own clock', x0 + levW + S * 0.036, midY - bigS * 0.1);
+      else ctx.fillText('your own clock', x0, midY + S * 0.07);
+      ctx.restore();
+
+      const rowY = midY + S * (wide ? 0.13 : 0.21);
+      ctx.fillStyle = rgba(PAPER, 0.16); ctx.fillRect(x0, rowY - S * 0.055, cw, 1.5);
+      const colW = cw / 2, numS = S * (wide ? 0.095 : 0.118);
+      fine('YOUR TIME AT THE DESK', x0, rowY, 'left', rgba(PAPER, 0.56));
+      setText(ctx, `400 ${numS}px ${serif}`, PAPER, 'left', 'alphabetic', -numS * 0.03);
+      ctx.fillText(fmtH(T.hours_together * countP) + 'h', x0, rowY + numS * 1.05);
+
+      fine('AGENT RUNTIME', x0 + colW, rowY, 'left', rgba(PAPER, 0.56));
+      setText(ctx, `400 ${numS}px ${serif}`, PAPER, 'left', 'alphabetic', -numS * 0.03);
+      ctx.fillText(fmtH(T.agent_hours * countP) + 'h', x0 + colW, rowY + numS * 1.05);
+
+      const barY = H - pad - S * (wide ? 0.14 : 0.22);
+      const barH = S * 0.036;
+      fine('AGENT SHARE OF RUNTIME', x0, barY - small * 1.3, 'left', rgba(PAPER, 0.56));
+      const barP = easeOut(clamp01((p - 0.12) / 0.58), 3);
+      let bx = x0;
+      AGENTS.forEach(a => {
+        const sw = Math.max(4, a.share * cw * barP - 3);
+        ctx.fillStyle = a.color; ctx.fillRect(bx, barY, sw, barH);
+        bx += sw + 3;
+      });
+
+      const ly = barY + barH + small * 2.5;
+      let gx = x0;
+      setText(ctx, `600 ${small * 1.12}px ${sans}`, PAPER, 'left', 'alphabetic', 0);
+      AGENTS.slice(0, 5).forEach(a => {
+        const txt = `${a.short} ${fmtPct(a.share)}`;
+        const tw = ctx.measureText(txt).width;
+        if (gx + small * 1.5 + tw > x1) return;
+        ctx.fillStyle = a.color; ctx.beginPath(); ctx.arc(gx + small * 0.45, ly - small * 0.4, small * 0.45, 0, TAU); ctx.fill();
+        ctx.fillStyle = PAPER; ctx.fillText(txt, gx + small * 1.4, ly);
+        gx += small * 1.4 + tw + small * 2.2;
+      });
+
+      const footRight = (!hideCost && T.api_cost_usd > 0) ? `${fmtUsd(T.api_cost_usd)} API-PRICE EST.` : `${T.peak_parallel_sessions} SESSIONS AT PEAK`;
+      fine(`${fmtInt(T.sessions)} SESSIONS · ${fmtCompact(T.tokens_total)} TOKENS`, x0, H - pad, 'left', rgba(PAPER, 0.56), 500);
+      fine(footRight, x1, H - pad, 'right', rgba(PAPER, 0.56), 500);
+      progressBar(true);
+    }
+    // Beat 3: 3550 – 5250ms · 24-Hour Stacked Clock
+    else if (tMs < 5250) {
+      const p = clamp01((tMs - 3550) / 1700);
+      ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+      const top = head('03', '24-Hour Rhythm', true);
+      const dp = DATA.dual_peaks || [];
+      const hTxt = dp.length >= 2 ? `You peak twice: ${dp[0].label} and ${dp[1].label}.` : `You peak at ${DATA.peak_hour_label}.`;
+      const hSize = fitSize(ctx, hTxt, s => `400 ${s}px ${serif}`, cw * 0.98, S * 0.086, -0.025);
+      setText(ctx, `400 ${hSize}px ${serif}`, PAPER, wide ? 'left' : 'center', 'alphabetic', -hSize * 0.025);
+      const hx = wide ? x0 : W / 2, hy = top + hSize * 1.25;
+      ctx.fillText(hTxt, hx, hy);
+
+      const cx = wide ? W * 0.68 : W / 2;
+      const cy = wide ? H * 0.54 : (hy + H - pad) / 2;
+      const R = Math.min(wide ? W * 0.25 : cw * 0.44, (H - hy - pad) * 0.42);
+      const R_OUT = R * 0.46, L_OUT = R * 0.48, R_IN = R * 0.41, L_IN = R * 0.23;
+      const maxA = Math.max(0.1, ...HOUR_AGENT_TOTAL), maxY = Math.max(0.1, ...HOUR_YOU);
+      const pada = TAU / 24 * 0.11;
+      const sweep = clamp01(p / 0.68);
+
+      for (let h = 0; h < 24; h++) {
+        const hp = easeOut(clamp01(sweep * 26 - h), 3);
+        if (hp <= 0) continue;
+        const a0 = -Math.PI / 2 + (h / 24) * TAU + pada;
+        const a1 = -Math.PI / 2 + ((h + 1) / 24) * TAU - pada;
+        let r = R_OUT;
+        AGENTS.forEach(a => {
+          const v = (HOUR_AGENTS[h] || {})[a.id] || 0;
+          if (v <= 0) return;
+          const len = Math.max(2, (v / maxA) * L_OUT * hp);
+          ctx.fillStyle = a.color;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r + len, a0, a1);
+          ctx.arc(cx, cy, r, a1, a0, true);
+          ctx.closePath(); ctx.fill();
+          r += len + Math.max(1.5, R * 0.004);
+        });
+        const yl = (HOUR_YOU[h] / maxY) * L_IN * hp;
+        if (yl > 1) {
+          ctx.fillStyle = rgba(PAPER, 0.72);
+          ctx.beginPath();
+          ctx.arc(cx, cy, R_IN, a0, a1);
+          ctx.arc(cx, cy, Math.max(2, R_IN - yl), a1, a0, true);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      [0, 6, 12, 18].forEach(h => {
+        const a = -Math.PI / 2 + (h / 24) * TAU;
+        const lbl = h === 0 ? '12A' : h === 6 ? '6A' : h === 12 ? '12P' : '6P';
+        setText(ctx, `500 ${small * 1.15}px ${mono}`, rgba(PAPER, 0.72), 'center', 'middle', 0);
+        ctx.fillText(lbl, cx + Math.cos(a) * (R * 1.05), cy + Math.sin(a) * (R * 1.05));
+      });
+      setText(ctx, `500 ${small * 0.95}px ${mono}`, rgba(PAPER, 0.5), 'center', 'middle', 0);
+      ctx.fillText('YOU', cx, cy - small * 0.65);
+      setText(ctx, `400 ${small * 1.45}px ${serif}`, PAPER, 'center', 'middle', 0);
+      ctx.fillText(fmtH(T.hours_together) + 'h', cx, cy + small * 0.95);
+
+      fine('OUTSIDE: AGENT RUNTIME STACKED BY AGENT · INSIDE: YOUR HOURS', x0, H - pad, 'left', rgba(PAPER, 0.52), 500);
+      progressBar(true);
+    }
+    // Beat 4: 5250 – 6800ms · Streak & Model Roles (Warm Paper contrast snap)
+    else if (tMs < 6800) {
+      const p = clamp01((tMs - 5250) / 1550);
+      ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+      const top = head('04', 'Streak & Model Roles', false);
+
+      const streakMax = T.longest_streak_days || 0;
+      const streakN = Math.round(streakMax * easeOut(clamp01(p / 0.45), 3));
+      const bigS = S * (wide ? 0.19 : 0.22);
+      const sy = top + bigS * 1.05;
+      setText(ctx, `400 ${bigS}px ${serif}`, INK, 'left', 'alphabetic', -bigS * 0.04);
+      ctx.fillText(String(streakN), x0, sy);
+      const sw = ctx.measureText(String(streakMax)).width;
+      setText(ctx, `italic 400 ${S * 0.064}px ${serif}`, INK, 'left', 'alphabetic', -S * 0.001);
+      ctx.fillText('days in a row', x0 + sw + S * 0.032, sy - bigS * 0.14);
+
+      const listTop = sy + S * (wide ? 0.09 : 0.12);
+      fine('WHAT EACH MODEL ACTUALLY DID', x0, listTop, 'left', rgba(INK, 0.56));
+      const roles = ROLES.slice(0, wide ? 4 : 5);
+      const rowH = Math.min(S * 0.13, (H - pad - listTop - small * 3.2) / Math.max(1, roles.length));
+      roles.forEach((r, i) => {
+        const rp = easeOut(clamp01((p - 0.10 - i * 0.09) / 0.34), 3);
+        if (rp <= 0) return;
+        const ry = listTop + small * 1.6 + i * rowH + (1 - rp) * S * 0.025;
+        ctx.save();
+        ctx.globalAlpha = rp;
+        ctx.fillStyle = i ? rgba(INK, 0.16) : INK;
+        ctx.fillRect(x0, ry, cw, i ? 1.5 : 2.5);
+        const base = ry + rowH * 0.46;
+        ctx.fillStyle = r.color; ctx.beginPath(); ctx.arc(x0 + small * 0.55, base - small * 0.55, small * 0.55, 0, TAU); ctx.fill();
+        setText(ctx, `600 ${S * 0.031}px ${sans}`, INK, 'left', 'alphabetic', -S * 0.0005);
+        ctx.fillText(r.name, x0 + small * 1.8, base);
+        setText(ctx, `italic 400 ${S * 0.035}px ${serif}`, INK, 'right', 'alphabetic', 0);
+        ctx.fillText(r.role_title, x1, base);
+        setText(ctx, `400 ${S * 0.0205}px ${sans}`, rgba(INK, 0.6), 'left', 'alphabetic', 0);
+        ctx.fillText(r.proof, x0 + small * 1.8, base + S * 0.033);
+        ctx.restore();
+      });
+
+      const footL = (!hideProjects && PROJS[0]) ? `TOP WORKSPACE · ${String(PROJS[0].name).toUpperCase()}` : `${fmtInt(T.projects)} WORKSPACES`;
+      fine(footL, x0, H - pad, 'left', rgba(INK, 0.56), 500);
+      fine(`${fmtInt(T.active_days)} ACTIVE DAYS`, x1, H - pad, 'right', rgba(INK, 0.56), 500);
+      progressBar(false);
+    }
+    // Beat 5: 6800 – 9800ms · Collectible Archetype Print Finale
+    else {
+      const p = clamp01((tMs - 6800) / 3000);
+      const ep = easeOut(clamp01(p / 0.48), 1.4);
+      drawCollectible(ctx, W, H, { kind: posterSize, progress: ep });
+      progressBar(false);
+    }
+    ctx.restore();
+  }
+
+  function pickVideoMime() {
+    if (typeof MediaRecorder === 'undefined') return null;
+    const cands = [
+      { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4' },
+      { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
+      { mime: 'video/mp4', ext: 'mp4' },
+      { mime: 'video/webm;codecs=vp9', ext: 'webm' },
+      { mime: 'video/webm;codecs=vp8', ext: 'webm' },
+      { mime: 'video/webm', ext: 'webm' },
+    ];
+    return cands.find(c => MediaRecorder.isTypeSupported(c.mime)) || { mime: '', ext: 'webm' };
+  }
+
   // ══════════════════════════════════════════════════════════════════
   // The ten cards
   // ══════════════════════════════════════════════════════════════════
@@ -2328,10 +2586,11 @@ const DATA = {"year": 2026, "generated_at": "2026-12-08T09:30:00", "date_range":
           <div class="poster-actions a"${D(320)}>
             <div class="poster-btns">
               <button class="btn-primary" id="btnSavePng"><span>Download PNG</span><span class="dim" id="posterDim"></span></button>
-              <button class="btn-sec" id="btnCopyPng">Copy PNG</button>
+              <button class="btn-sec" id="btnSaveVideo">Save Video</button>
             </div>
             <div class="poster-share">
               <div class="share-grp">
+                <button class="btn-text" id="btnCopyPng">Copy PNG</button>
                 <button class="btn-text" id="btnShareX">Post on X ↗</button>
                 <button class="btn-text" id="btnCopyText">Copy caption</button>
               </div>
@@ -2342,9 +2601,20 @@ const DATA = {"year": 2026, "generated_at": "2026-12-08T09:30:00", "date_range":
       },
       mount() {
         const cv = document.getElementById('posterCanvas'), dim = document.getElementById('posterDim');
+        const btnVideo = document.getElementById('btnSaveVideo');
         const SHARE_URL = 'https://agentwrapped.pages.dev';
+        let recording = null;
+        const stopRec = () => {
+          if (!recording) return;
+          recording.cancel();
+          recording = null;
+          btnVideo.classList.remove('recording');
+          btnVideo.textContent = 'Save Video';
+        };
+        cleanupFns.push(stopRec);
         const redraw = () => {
           if (!cv) return;
+          stopRec();
           drawPoster(cv);
           dim.textContent = `${POSTER_SIZES[posterSize].w} × ${POSTER_SIZES[posterSize].h}`;
         };
@@ -2367,7 +2637,7 @@ const DATA = {"year": 2026, "generated_at": "2026-12-08T09:30:00", "date_range":
           const parts = [
             `My ${DATA.year} Agent Wrapped: ${ARCH.title}`,
             '',
-            `${fmtH(T.hours_together)} at the desk · ${fmtH(T.agent_hours)} of agent runtime (${fmtX(T.leverage)} leverage) across ${AGENTS.length} coding ${AGENTS.length === 1 ? 'agent' : 'agents'}.`,
+            `${fmtH(T.hours_together)}h at the desk · ${fmtH(T.agent_hours)}h of agent runtime (${T.leverage}× leverage) across ${AGENTS.length} coding ${AGENTS.length === 1 ? 'agent' : 'agents'}.`,
           ];
           if (!hideCost && T.api_cost_usd > 0) parts[2] += ` Est. ${fmtUsd(T.api_cost_usd)} in API usage.`;
           parts.push('', `Run yours locally (Python stdlib, 0 bytes uploaded):`, SHARE_URL);
@@ -2392,6 +2662,58 @@ const DATA = {"year": 2026, "generated_at": "2026-12-08T09:30:00", "date_range":
         document.getElementById('togCost').addEventListener('click', function () { hideCost = !hideCost; this.classList.toggle('on', hideCost); redraw(); });
         document.getElementById('togProj').addEventListener('click', function () { hideProjects = !hideProjects; this.classList.toggle('on', hideProjects); redraw(); });
         document.getElementById('btnSavePng').addEventListener('click', triggerDownload);
+        btnVideo.addEventListener('click', () => {
+          if (recording) { redraw(); return; }
+          const pick = pickVideoMime();
+          if (!pick || !cv.captureStream) { flashBtn(btnVideo, 'Unsupported'); return; }
+          const spec = POSTER_SIZES[posterSize];
+          cv.width = spec.w; cv.height = spec.h;
+          const ctx = cv.getContext('2d');
+          const stream = cv.captureStream(30);
+          const opts = { videoBitsPerSecond: 5500000 };
+          if (pick.mime) opts.mimeType = pick.mime;
+          let rec;
+          try { rec = new MediaRecorder(stream, opts); } catch (_) { rec = new MediaRecorder(stream); }
+          const chunks = [];
+          let cancelled = false, raf = 0;
+          rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+          rec.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            btnVideo.classList.remove('recording');
+            recording = null;
+            drawPoster(cv);
+            if (cancelled || !chunks.length) { btnVideo.textContent = 'Save Video'; return; }
+            const blob = new Blob(chunks, { type: pick.mime || 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.download = `agent-wrapped-${DATA.year}-reel-${posterSize}.${pick.ext}`;
+            a.href = url; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+            btnVideo.textContent = 'Save Video';
+            flashBtn(btnVideo, `Saved ${pick.ext.toUpperCase()} ✓`);
+          };
+          recording = {
+            cancel() {
+              cancelled = true;
+              cancelAnimationFrame(raf);
+              if (rec.state !== 'inactive') rec.stop();
+            }
+          };
+          btnVideo.classList.add('recording');
+          drawReelFrame(ctx, spec.w, spec.h, 0);
+          rec.start(250);
+          const t0 = performance.now();
+          const tick = now => {
+            if (cancelled) return;
+            const dt = now - t0;
+            drawReelFrame(ctx, spec.w, spec.h, Math.min(dt, REEL_DUR));
+            const pct = Math.min(100, Math.round((dt / REEL_DUR) * 100));
+            btnVideo.textContent = `Rec ${pct}%`;
+            if (dt < REEL_DUR) raf = requestAnimationFrame(tick);
+            else if (rec.state !== 'inactive') rec.stop();
+          };
+          raf = requestAnimationFrame(tick);
+        });
         document.getElementById('btnCopyPng').addEventListener('click', async function () {
           const ok = await copyCanvasPng();
           if (ok) flashBtn(this, 'Copied ✓');
@@ -2413,7 +2735,7 @@ const DATA = {"year": 2026, "generated_at": "2026-12-08T09:30:00", "date_range":
           window.open(url, '_blank', 'noopener,noreferrer');
           flashBtn(this, copied ? 'PNG copied · paste on X' : 'Opened X ↗');
         });
-        document.getElementById('btnReplay').addEventListener('click', () => { paused = false; btnPause.textContent = 'Pause'; showCard(0); });
+        document.getElementById('btnReplay').addEventListener('click', () => { stopRec(); paused = false; btnPause.textContent = 'Pause'; showCard(0); });
       }
     }
   ];

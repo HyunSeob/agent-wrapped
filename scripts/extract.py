@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""All-Agent Wrapped 2026: unify local logs across coding agents into one stats JSON.
+"""Agent Wrapped 2026: unify local logs across coding agents into one stats JSON.
 
 Reads only local files on this machine. Nothing is uploaded anywhere.
 """
@@ -7,6 +7,7 @@ import argparse
 import collections
 import datetime as dt
 import json
+import math
 import os
 import sys
 
@@ -211,27 +212,44 @@ def assign_model_roles(model_stats, total_turns):
     return out
 
 
+def _trait_score(val, p50, p85):
+    """Map a raw trait to a bounded 0-10 logistic percentile score (p50 -> 5.0, p85 -> 8.0)."""
+    scale = max((p85 - p50) / math.log(4.0), 1e-6)
+    z = max(-12.0, min(12.0, (val - p50) / scale))
+    return 10.0 / (1.0 + math.exp(-z))
+
+
 def choose_archetype(totals, agents_list, model_roles, night_share, peak_hour):
-    """Choose a multi-agent developer archetype and personalized line."""
+    """Choose a balanced multi-agent developer archetype and personalized line.
+
+    Each of the 6 traits is mapped onto the same bounded 0-10 logistic scale
+    calibrated around realistic coding-agent developer medians (p50 -> 5.0)
+    and standout thresholds (p85 -> 8.0), so unbounded metrics (like long
+    streaks or high session concurrency) cannot drown out bounded traits
+    (like after-midnight share, multi-agent diversity, or shell share).
+    """
     top_agent = agents_list[0]["name"] if agents_list else "AI"
-    top_share = agents_list[0]["share"] if agents_list else 1.0
-    n_agents = sum(1 for a in agents_list if a["share"] >= 0.08)
+    shares = [a["share"] for a in agents_list if a.get("share", 0) > 0]
+    n_agents = sum(1 for s in shares if s >= 0.08)
+    n_eff = 1.0 / max(sum(s * s for s in shares), 1e-6) if shares else 1.0
     lev = totals["leverage"]
     peak_par = totals["peak_parallel_sessions"]
     streak = totals["longest_streak_days"]
+    tool_calls = totals.get("tool_calls", 0)
     shell_heavy = (
         sum(m["dna"]["shell"] * m["share"] for m in model_roles)
         / max(sum(m["share"] for m in model_roles), 0.01)
         if model_roles else 0
     )
+    par_idx = max(0.0, lev - 1.0) * 0.55 + max(0.0, peak_par - 1.0) * 0.22
 
     scores = {
-        "conductor": (lev / 2.2) + (peak_par / 8.0) + (0.4 if n_agents >= 3 else 0),
-        "polyglot": (1.6 - top_share) * (1.2 if n_agents >= 3 else 0.5),
-        "night_shift": night_share * 4.2,
-        "marathoner": totals["longest_focus_hours"] / 4.5,
-        "terminal_whisperer": shell_heavy * 1.9,
-        "relentless_shipper": streak / 14.0,
+        "conductor": _trait_score(par_idx, 1.25, 2.40),
+        "polyglot": _trait_score(n_eff, 1.85, 2.95) if len(shares) >= 2 else 0.5,
+        "night_shift": _trait_score(night_share, 0.125, 0.25),
+        "marathoner": _trait_score(totals["longest_focus_hours"], 4.4, 7.4),
+        "terminal_whisperer": _trait_score(shell_heavy, 0.365, 0.54) if tool_calls >= 50 else 0.5,
+        "relentless_shipper": _trait_score(streak, 16.5, 34.5),
     }
     key = max(scores, key=lambda k: scores[k])
 
