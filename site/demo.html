@@ -2616,7 +2616,7 @@ const DATA = {"year": 2026, "generated_at": "2026-12-08T09:30:00", "date_range":
         const cv = document.getElementById('posterCanvas'), dim = document.getElementById('posterDim');
         const btnVideo = document.getElementById('btnSaveVideo');
         const SHARE_URL = 'https://agentwrapped.pages.dev';
-        let recording = null;
+        let recording = null, lastVideoFile = null;
         const stopRec = () => {
           if (!recording) return;
           recording.cancel();
@@ -2628,6 +2628,7 @@ const DATA = {"year": 2026, "generated_at": "2026-12-08T09:30:00", "date_range":
         const redraw = () => {
           if (!cv) return;
           stopRec();
+          lastVideoFile = null;
           drawPoster(cv);
           dim.textContent = `${POSTER_SIZES[posterSize].w} × ${POSTER_SIZES[posterSize].h}`;
         };
@@ -2696,10 +2697,13 @@ const DATA = {"year": 2026, "generated_at": "2026-12-08T09:30:00", "date_range":
             recording = null;
             drawPoster(cv);
             if (cancelled || !chunks.length) { btnVideo.textContent = 'Save Video'; return; }
-            const blob = new Blob(chunks, { type: pick.mime || 'video/webm' });
+            const mime = pick.mime || 'video/webm';
+            const fname = `agent-wrapped-${DATA.year}-reel-${posterSize}.${pick.ext}`;
+            const blob = new Blob(chunks, { type: mime });
+            try { lastVideoFile = new File([blob], fname, { type: mime }); } catch (_) { lastVideoFile = null; }
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.download = `agent-wrapped-${DATA.year}-reel-${posterSize}.${pick.ext}`;
+            a.download = fname;
             a.href = url; a.click();
             setTimeout(() => URL.revokeObjectURL(url), 5000);
             btnVideo.textContent = 'Save Video';
@@ -2743,10 +2747,31 @@ const DATA = {"year": 2026, "generated_at": "2026-12-08T09:30:00", "date_range":
           flashBtn(this, 'Copied ✓');
         });
         document.getElementById('btnShareX').addEventListener('click', async function () {
+          const txt = shareText();
+          const isTouch = matchMedia('(pointer: coarse)').matches;
+          if (isTouch && navigator.share && navigator.canShare) {
+            try {
+              const file = lastVideoFile || await new Promise(res => cv.toBlob(b => res(b ? new File([b], `agent-wrapped-${DATA.year}-${posterMode}-${posterSize}.png`, { type: 'image/png' }) : null), 'image/png'));
+              if (file && navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], text: txt });
+                flashBtn(this, 'Shared ✓');
+                return;
+              }
+            } catch (e) {
+              if (e && e.name === 'AbortError') return;
+            }
+          }
+          const url = `https://x.com/intent/tweet?text=${encodeURIComponent(txt)}`;
+          if (lastVideoFile) {
+            window.open(url, '_blank', 'noopener,noreferrer');
+            flashBtn(this, 'Drop saved video on X');
+            return;
+          }
           const copied = await copyCanvasPng();
-          const url = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText())}`;
+          if (!copied) triggerDownload();
           window.open(url, '_blank', 'noopener,noreferrer');
-          flashBtn(this, copied ? 'PNG copied · paste on X' : 'Opened X ↗');
+          const pasteKey = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) ? '⌘V' : 'Ctrl+V';
+          flashBtn(this, copied ? `PNG copied · ${pasteKey} on X` : 'PNG saved · drop on X');
         });
         document.getElementById('btnReplay').addEventListener('click', () => { stopRec(); paused = false; btnPause.textContent = 'Pause'; showCard(0); });
       }
