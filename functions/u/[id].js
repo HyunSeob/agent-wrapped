@@ -4,11 +4,19 @@ function escAttr(s) {
 
 async function bump(env, event) {
   if (!env.STATS_DB) return;
-  const day = new Date().toISOString().slice(0, 10);
-  await env.STATS_DB.prepare(
-    'INSERT INTO daily_counts (day, event, count) VALUES (?1, ?2, 1) ' +
-    'ON CONFLICT(day, event) DO UPDATE SET count = count + 1'
-  ).bind(day, event).run();
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  const bucket = now.toISOString().slice(0, 15) + '0Z';
+  await env.STATS_DB.batch([
+    env.STATS_DB.prepare(
+      'INSERT INTO daily_counts (day, event, count) VALUES (?1, ?2, 1) ' +
+      'ON CONFLICT(day, event) DO UPDATE SET count = count + 1'
+    ).bind(day, event),
+    env.STATS_DB.prepare(
+      'INSERT INTO bucket_counts (bucket, event, count) VALUES (?1, ?2, 1) ' +
+      'ON CONFLICT(bucket, event) DO UPDATE SET count = count + 1'
+    ).bind(bucket, event),
+  ]);
 }
 
 export async function onRequestGet(context) {
