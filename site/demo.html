@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191817">
+<title>Agent Wrapped 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Noto+Serif+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F5F1EA;
+  --ink: #191817;
+  --obsidian: #0E0E0D;
+  --clay: #D97757;
+  --clay-deep: #B85A3A;
+  --serif: "Newsreader", "Iowan Old Style", "Charter", Georgia, serif;
+  --serif-cjk: "Newsreader", "Noto Serif KR", "AppleMyungjo", "Apple SD Gothic Neo", serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%;
+  background: #090908; color: var(--paper);
+  font-family: var(--sans);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  user-select: none; -webkit-user-select: none;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+i { font-style: normal; }
+
+.viewport {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 25%, #1E1C1A 0%, #090908 72%);
+  padding: 16px;
+}
+.phone {
+  position: relative;
+  width: min(100%, calc((100dvh - 32px) * 9 / 16));
+  height: min(100%, calc(100vw * 16 / 9));
+  aspect-ratio: 9 / 16;
+  max-width: 480px;
+  overflow: hidden;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+  container-type: size;
+  background: var(--ink);
+  transition: background-color 0.5s var(--ease-out), color 0.5s var(--ease-out);
+}
+@media (max-width: 540px), (max-aspect-ratio: 10/16) {
+  .viewport { padding: 0; }
+  .phone { width: 100vw; height: 100dvh; max-width: none; box-shadow: none; aspect-ratio: auto; }
+}
+
+.phone.theme-ink      { background: var(--ink);      color: var(--paper); --bg: var(--ink);      --fg: var(--paper); --muted: rgba(245,241,234,.56); --line: rgba(245,241,234,.16); --accent: var(--clay); }
+.phone.theme-obsidian { background: var(--obsidian); color: var(--paper); --bg: var(--obsidian); --fg: var(--paper); --muted: rgba(245,241,234,.56); --line: rgba(245,241,234,.16); --accent: var(--clay); }
+.phone.theme-paper    { background: var(--paper);    color: var(--ink);   --bg: var(--paper);    --fg: var(--ink);   --muted: rgba(25,24,23,.56);    --line: rgba(25,24,23,.16);    --accent: var(--clay-deep); }
+.phone.theme-clay     { background: var(--clay);     color: var(--ink);   --bg: var(--clay);     --fg: var(--ink);   --muted: rgba(25,24,23,.66);    --line: rgba(25,24,23,.24);    --accent: var(--ink); }
+
+.grain { position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: .04; background-size: 150px 150px; mix-blend-mode: overlay; }
+
+/* ── Running head & folio ─────────────────────────────────────────── */
+.hud-top {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 25;
+  padding: 2.8cqw 6cqw 0;
+  display: flex; flex-direction: column; gap: 2cqw;
+  pointer-events: none;
+}
+.bars { display: grid; grid-template-columns: repeat(10, 1fr); gap: .8cqw; pointer-events: auto; }
+.bar { position: relative; height: .5cqw; background: color-mix(in srgb, var(--fg) 20%, transparent); cursor: pointer; }
+.bar::before { content: ""; position: absolute; inset: -1.6cqw 0; }
+.bar > i { display: block; height: 100%; width: 0%; background: var(--fg); }
+.hud-row {
+  display: flex; align-items: center; justify-content: space-between;
+  font: 600 1.8cqw/1 var(--sans); letter-spacing: .17em; text-transform: uppercase; color: var(--muted);
+}
+.hud-brand b { color: var(--fg); font-weight: 600; }
+.hud-btn { pointer-events: auto; font: inherit; letter-spacing: inherit; text-transform: uppercase; color: var(--muted); padding: 1cqw 0 1cqw 3cqw; }
+.hud-btn:hover { color: var(--fg); }
+
+.hud-foot {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 25;
+  padding: 0 6cqw 2.7cqw;
+  display: flex; align-items: center; justify-content: space-between;
+  font: 500 1.9cqw/1 var(--mono); color: var(--muted);
+  pointer-events: none;
+}
+.nav-arrows { display: inline-flex; gap: 1cqw; pointer-events: auto; }
+.nav-arrow { font: 400 3.2cqw/1 var(--sans); color: var(--muted); padding: .6cqw 1.4cqw; }
+.nav-arrow:hover { color: var(--fg); }
+
+.stage {
+  position: absolute; inset: 0; z-index: 5;
+  padding: 11.6cqw 6cqw 8.8cqw;
+  display: flex; flex-direction: column;
+}
+.card { flex: 1; display: flex; flex-direction: column; position: relative; min-height: 0; }
+
+/* ── Motion ───────────────────────────────────────────────────────── */
+.a      { opacity: 0; transform: translateY(2.2cqw); animation: rise .7s var(--ease-out) var(--d, 0ms) forwards; }
+.a.fade { transform: none; animation: fadeIn .6s var(--ease-out) var(--d, 0ms) forwards; }
+.a.pop  { transform: scale(.94); animation: popIn .8s var(--ease-out) var(--d, 0ms) forwards; }
+.a.line { transform: none; clip-path: inset(0 0 100% 0); animation: lineUp .85s var(--ease-out) var(--d, 0ms) forwards; }
+.grow-x { transform-origin: left center; transform: scaleX(0); animation: growX .95s var(--ease-out) var(--d, 200ms) forwards; }
+.draw-x { transform-origin: left center; transform: scaleX(0); animation: growX .8s var(--ease-io) var(--d, 0ms) forwards; }
+body.still .a, body.still .grow-x, body.still .draw-x {
+  animation: none !important; opacity: 1 !important; transform: none !important; clip-path: none !important;
+}
+@keyframes rise   { to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes popIn  { to { opacity: 1; transform: scale(1); } }
+@keyframes lineUp { from { opacity: 1; clip-path: inset(0 0 100% 0); transform: translateY(3cqw); } to { opacity: 1; clip-path: inset(-10% 0 -10% 0); transform: translateY(0); } }
+@keyframes growX  { to { transform: scaleX(1); } }
+
+/* ── Type system ──────────────────────────────────────────────────── */
+.mast {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 3cqw;
+  border-top: .36cqw solid var(--fg); padding-top: 1.7cqw;
+  font: 600 2.05cqw/1.2 var(--sans); letter-spacing: .15em; text-transform: uppercase;
+}
+.mast .no { font-family: var(--mono); font-weight: 500; letter-spacing: .02em; color: var(--accent); margin-right: 1.5cqw; }
+.mast .r { color: var(--muted); font-weight: 500; white-space: nowrap; }
+.headline {
+  font-family: var(--serif); font-weight: 400;
+  font-size: 8.9cqw; line-height: 1.03; letter-spacing: -.03em;
+  margin-top: 3.4cqw; text-wrap: balance;
+}
+.headline em, .serif-it { font-family: var(--serif); font-style: italic; letter-spacing: -.02em; }
+.label { font: 600 1.9cqw/1.25 var(--sans); letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+.label b { color: var(--fg); font-weight: 600; }
+.note { font: 400 2.85cqw/1.46 var(--sans); color: var(--muted); text-wrap: pretty; }
+.note b { color: var(--fg); font-weight: 600; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.figure-num { font-family: var(--serif); font-weight: 400; letter-spacing: -.035em; line-height: .9; font-variant-numeric: lining-nums; }
+.hair { border-top: 1px solid var(--line); }
+.sp { flex: 1; min-height: 1cqw; }
+.cv { position: relative; flex: 1; min-height: 0; }
+.cv > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 1cqw 3.2cqw; font: 500 2.15cqw/1.2 var(--sans); color: var(--muted); }
+.legend .k { display: inline-flex; align-items: center; gap: 1.1cqw; white-space: nowrap; }
+.legend .k i { width: 1.5cqw; height: 1.5cqw; border-radius: 50%; display: inline-block; flex: none; }
+.legend .k i.sq { border-radius: 0; }
+.legend .k b { color: var(--fg); font-weight: 600; }
+
+/* ── 01 · Cover ───────────────────────────────────────────────────── */
+.dot-canvas { width: 100%; aspect-ratio: 23 / 7; display: block; margin-top: 5.4cqw; }
+.cover-key { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; margin-top: 3.4cqw; }
+.cover-key .label { white-space: nowrap; }
+.cover-key .legend { flex-wrap: nowrap; gap: 2.4cqw; }
+.toc { margin-top: 1.6cqw; }
+.toc-row {
+  display: grid; grid-template-columns: 5.6cqw auto 1fr auto; align-items: baseline; column-gap: 0;
+  padding: 1.55cqw 0; border-top: 1px solid var(--line);
+  font: 500 2.95cqw/1.2 var(--sans);
+}
+.toc-row .n { font: 500 2.05cqw/1 var(--mono); color: var(--muted); }
+.toc-row .lead { align-self: end; margin: 0 1.6cqw .7cqw; border-bottom: 1px dotted var(--line); }
+.toc-row .v { font: 400 3.5cqw/1 var(--serif); font-style: italic; letter-spacing: -.01em; }
+.toc-row.sealed .v { color: var(--accent); }
+.cover-foot { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); padding-top: 2cqw; }
+.cover-foot .go { color: var(--fg); }
+
+/* ── 02 · Your time vs. agent time ────────────────────────────────── */
+.vs { margin-top: 4.2cqw; display: flex; flex-direction: column; gap: 3cqw; }
+.vs-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 3cqw; }
+.vs-top .who { font: 600 2.05cqw/1.2 var(--sans); letter-spacing: .15em; text-transform: uppercase; }
+.vs-top .what { font: 400 2.55cqw/1.3 var(--sans); color: var(--muted); margin-top: .9cqw; }
+.vs-top .val { font-size: 11.6cqw; white-space: nowrap; }
+.vs-top .val small { font-size: .5em; letter-spacing: -.01em; margin-left: .06em; }
+.vs-bar { height: 2.2cqw; margin-top: 1.4cqw; display: flex; gap: 1px; }
+.vs-bar > i { display: block; height: 100%; }
+.vs-eq {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 4cqw;
+  margin-top: 3.4cqw; padding: 2.6cqw 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.vs-eq .x { font-size: 13cqw; color: var(--clay); }
+.vs-eq .x small { font-size: .62em; font-style: italic; margin-left: .02em; }
+.fig-head { display: flex; justify-content: space-between; align-items: baseline; gap: 3cqw; margin-top: 3.4cqw; }
+.foot-facts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5cqw; border-top: 1px solid var(--line); padding-top: 2.2cqw; margin-top: 2cqw; }
+.fact .v { font-size: 6.4cqw; }
+.fact .l { margin-top: 1.1cqw; }
+
+/* ── 03 · Roster ──────────────────────────────────────────────────── */
+.roster { margin-top: 1.2cqw; }
+.roster-row {
+  display: grid; grid-template-columns: 3.4cqw 1fr auto 9.5cqw; align-items: baseline; column-gap: 0;
+  padding: 1.75cqw 0; border-top: 1px solid var(--line);
+}
+.roster-row:first-child { border-top: .36cqw solid var(--fg); }
+.roster-row .sw { width: 1.7cqw; height: 1.7cqw; border-radius: 50%; align-self: center; }
+.roster-row .nm { font: 600 3.35cqw/1.2 var(--sans); letter-spacing: -.01em; }
+.roster-row .sub { font: 400 2.3cqw/1.2 var(--sans); color: var(--muted); margin-left: 1.8cqw; letter-spacing: 0; }
+.roster-row .hrs { font: 400 4.7cqw/1 var(--serif); letter-spacing: -.02em; }
+.roster-row .pct { font: 500 2.4cqw/1 var(--mono); color: var(--muted); text-align: right; }
+
+/* ── 04 · Model roles ─────────────────────────────────────────────── */
+.dna-key { display: flex; justify-content: space-between; align-items: center; gap: 3cqw; margin-top: 3.6cqw; padding-bottom: 1.9cqw; }
+.models { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.model { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.25cqw; border-top: 1px solid var(--line); }
+.model:first-child { border-top: .36cqw solid var(--fg); }
+.model-top { display: flex; align-items: baseline; justify-content: space-between; gap: 2cqw; }
+.model-name { display: inline-flex; align-items: baseline; gap: 1.6cqw; min-width: 0; }
+.model-name .sw { width: 1.7cqw; height: 1.7cqw; border-radius: 50%; flex: none; align-self: center; }
+.model-name .nm { font: 600 3.7cqw/1.15 var(--sans); letter-spacing: -.015em; white-space: nowrap; }
+.model-name .sh { font: 500 2.35cqw/1 var(--mono); color: var(--muted); }
+.model-role { font: italic 400 4.3cqw/1 var(--serif); letter-spacing: -.01em; white-space: nowrap; }
+.model-proof { font: 400 2.5cqw/1.2 var(--sans); color: var(--muted); }
+.dna { display: flex; gap: 2px; height: 1.5cqw; }
+.dna > i { display: block; height: 100%; min-width: 1px; }
+.rotation { border-top: .36cqw solid var(--fg); padding-top: 1.8cqw; }
+.rotation-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5cqw; margin-top: 1cqw; }
+.rot { padding: 1.3cqw 0 1.4cqw; border-bottom: 1px solid var(--line); }
+.rot:nth-last-child(-n+2):nth-child(odd), .rot:last-child { border-bottom: 0; }
+.rot-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5cqw; font: 500 2.5cqw/1.2 var(--sans); }
+.rot-top .nm { display: inline-flex; align-items: center; gap: 1.2cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rot-top .nm i { width: 1.2cqw; height: 1.2cqw; border-radius: 50%; flex: none; }
+.rot-top .sh { font: 500 2.1cqw/1 var(--mono); color: var(--muted); }
+.rot .dna { height: .7cqw; gap: 1px; margin-top: 1cqw; }
+
+/* ── 05 · Streak calendar ─────────────────────────────────────────── */
+.streak-hero { display: flex; align-items: flex-end; gap: 3.4cqw; margin-top: 6.4cqw; }
+.streak-hero .big { font-size: 29cqw; margin-left: -.5cqw; line-height: .8; }
+.streak-hero .txt { padding-bottom: 2.6cqw; }
+.streak-hero .txt .t { font: 400 7.4cqw/1 var(--serif); letter-spacing: -.025em; }
+.cal-key { display: grid; grid-template-columns: 27cqw 1fr auto; align-items: center; column-gap: 2cqw; padding-top: 1.8cqw; }
+.scale { display: inline-flex; align-items: center; gap: .7cqw; font: 500 2.05cqw/1 var(--sans); color: var(--muted); }
+.scale i { width: 2.1cqw; height: 2.1cqw; display: inline-block; }
+.scale .ul { width: 3.6cqw; height: .5cqw; background: var(--fg); margin-right: .5cqw; }
+.scale .pk { width: 1.9cqw; height: 1.9cqw; border-radius: 50%; border: .45cqw solid var(--fg); background: var(--paper); margin-right: .5cqw; }
+.facts-3 { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 4cqw; border-top: .36cqw solid var(--fg); padding-top: 2cqw; margin-top: 2.4cqw; }
+
+/* ── 06 · Clock ───────────────────────────────────────────────────── */
+.clock-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 1cqw 0; }
+.clock-svg { height: 100%; max-width: 100%; aspect-ratio: 1; overflow: visible; }
+.clock-hour { transform: scale(.001); opacity: 0; animation: hourIn .7s var(--ease-out) var(--d, 0ms) forwards; }
+body.still .clock-hour { animation: none !important; transform: none !important; opacity: 1 !important; }
+@keyframes hourIn { to { transform: scale(1); opacity: 1; } }
+.dayparts { display: grid; grid-template-columns: repeat(4, 1fr); border-top: .36cqw solid var(--fg); margin-top: 2.4cqw; }
+.daypart { padding: 1.8cqw 0 0 2.4cqw; border-left: 1px solid var(--line); }
+.daypart:first-child { padding-left: 0; border-left: 0; }
+.daypart .v { font-size: 6.2cqw; margin-top: 1.5cqw; }
+.daypart .s { font: 500 2.05cqw/1.2 var(--mono); color: var(--muted); margin-top: 1cqw; }
+
+/* ── 07 · Workspaces ──────────────────────────────────────────────── */
+.projects { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 3.4cqw; }
+.proj { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.2cqw; border-top: 1px solid var(--line); }
+.proj:first-child { border-top: .36cqw solid var(--fg); }
+.proj-top { display: grid; grid-template-columns: 5.4cqw 1fr auto; align-items: baseline; }
+.proj-top .rk { font: 500 2.05cqw/1 var(--mono); color: var(--muted); }
+.proj-top .nm { font: 600 3.7cqw/1.15 var(--sans); letter-spacing: -.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proj-top .hr { font: 400 4.7cqw/1 var(--serif); letter-spacing: -.02em; }
+.proj-track { margin-left: 5.4cqw; background: linear-gradient(var(--line), var(--line)) left center / 100% 1px no-repeat; }
+.proj-bar { display: flex; gap: 1px; height: 1.5cqw; }
+.proj-bar > i { display: block; height: 100%; min-width: 1px; }
+.proj-sub { font: 400 2.3cqw/1.2 var(--sans); color: var(--muted); margin-left: 5.4cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── 08 · Longest sitting ─────────────────────────────────────────── */
+.sit-facts { display: flex; align-items: flex-end; gap: 4cqw; margin-top: 3.6cqw; padding-bottom: 2.6cqw; border-bottom: 1px solid var(--line); }
+.sit-facts .big { font-size: 15cqw; }
+.sit-facts .big small { font-size: .5em; margin-left: .05em; }
+.sit-facts .txt { font: 500 2.6cqw/1.45 var(--sans); padding-bottom: .9cqw; }
+.quote { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding: 3cqw 0; }
+.quote-head { display: flex; justify-content: space-between; align-items: baseline; }
+.quote-btn { font: 600 1.9cqw/1 var(--sans); letter-spacing: .15em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: .4cqw; }
+.quote-body { position: relative; margin-top: 2.4cqw; padding-left: 8.4cqw; }
+.quote-body::before {
+  content: "\201C"; position: absolute; left: -.6cqw; top: -2.6cqw;
+  font: 400 21cqw/1 var(--serif); color: var(--ink); opacity: .9;
+}
+.quote-text {
+  font: italic 400 7.2cqw/1.2 var(--serif); letter-spacing: -.02em; color: var(--ink);
+  transition: filter .25s; text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden;
+}
+.quote-text.q-l { font-size: 9.6cqw; line-height: 1.12; }
+.quote-text.q-m { font-size: 8.2cqw; line-height: 1.16; }
+.quote-text.cjk { font: 500 6.2cqw/1.4 var(--serif-cjk); letter-spacing: -.04em; word-break: keep-all; }
+.quote-text.cjk.q-l { font-size: 8.6cqw; line-height: 1.32; }
+.quote-text.cjk.q-m { font-size: 7.2cqw; line-height: 1.36; }
+.quote-text.blurred { filter: blur(2.2cqw); }
+.band { margin: 0 -6cqw; padding: 2.8cqw 6cqw 2.6cqw; background: var(--ink); color: var(--paper); --fg: var(--paper); --muted: rgba(245,241,234,.56); --line: rgba(245,241,234,.16); }
+.band-head { display: flex; justify-content: space-between; align-items: center; gap: 3cqw; }
+.band-head .label { white-space: nowrap; }
+.band-head .legend { flex-wrap: nowrap; }
+.ticks-canvas { width: 100%; height: 15.5cqw; display: block; margin-top: 2cqw; }
+
+/* ── 09 · Collectible ─────────────────────────────────────────────── */
+.col-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 3.2cqw 0 2.6cqw; }
+.col-pop { width: min(84cqw, calc((100cqh - 45cqw) * 5 / 7)); aspect-ratio: 5 / 7; perspective: 240cqw; }
+.col-tilt { width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .5s var(--ease-out); will-change: transform; }
+.col-tilt.live { transition: transform .08s linear; }
+.collectible { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .9s var(--ease-io); cursor: pointer; }
+.collectible.flipped { transform: rotateY(180deg); }
+.col-face {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 2.6cqw;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 5cqw 11cqw rgba(0,0,0,.5), 0 1cqw 2.4cqw rgba(0,0,0,.35);
+}
+.col-front canvas { width: 100%; height: 100%; display: block; }
+.sheen {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: 0;
+  background: radial-gradient(circle at var(--sx, 30%) var(--sy, 20%), rgba(255,255,255,.95) 0%, rgba(255,255,255,.2) 28%, transparent 55%);
+  transition: opacity .4s;
+}
+.col-tilt.live .sheen { opacity: 1; }
+.col-front::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(112deg, transparent 38%, rgba(255,255,255,.55) 50%, transparent 62%);
+  transform: translateX(-130%); animation: sweep 1.3s var(--ease-io) 1.5s forwards;
+}
+body.still .col-front::after { display: none; }
+@keyframes sweep { to { transform: translateX(130%); } }
+.col-back {
+  transform: rotateY(180deg); background: var(--clay); color: var(--ink);
+  --fg: var(--ink); --muted: rgba(25,24,23,.66); --line: rgba(25,24,23,.3);
+  padding: 5.4cqw 5.4cqw 4.6cqw; display: flex; flex-direction: column;
+}
+.col-back::before { content: ""; position: absolute; inset: 2.2cqw; border: 1px solid rgba(25,24,23,.55); pointer-events: none; }
+.eq { margin: auto 0; display: grid; grid-template-columns: auto auto 1fr; column-gap: 2.2cqw; align-items: last baseline; }
+.eq .op { font: 400 6cqw/1 var(--serif); opacity: .7; }
+.eq .n { font: 400 11.4cqw/1.12 var(--serif); letter-spacing: -.04em; text-align: right; font-variant-numeric: lining-nums; }
+.eq .u { font: italic 400 3.3cqw/1.16 var(--serif); letter-spacing: -.01em; padding-left: .8cqw; }
+.eq .rule { grid-column: 1 / 3; height: 2px; background: var(--ink); margin: 1.2cqw 0 .4cqw; align-self: center; }
+.eq .rule + span { grid-column: 3; }
+.eq .res { font-size: 15cqw; line-height: 1.08; }
+.prog-row { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; padding: 1.35cqw 0; font: 500 2.5cqw/1.2 var(--sans); }
+.prog-row .lead { align-self: end; margin: 0 1.4cqw .6cqw; border-bottom: 1px dotted rgba(25,24,23,.5); }
+.prog-row .v { font: 500 2.5cqw/1.2 var(--mono); letter-spacing: -.02em; }
+.col-back .runners { margin-top: 2.2cqw; padding-top: 1.8cqw; border-top: 1px solid rgba(25,24,23,.55); }
+.col-cap { text-align: center; font: italic 400 3.8cqw/1.28 var(--serif); letter-spacing: -.01em; text-wrap: balance; padding: 0 3cqw; }
+
+/* ── 10 · Poster studio ───────────────────────────────────────────── */
+.studio-bar { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; margin-top: 2.6cqw; }
+.tabs { display: inline-flex; gap: 2.6cqw; }
+.tab { font: 600 2.05cqw/1 var(--sans); letter-spacing: .13em; text-transform: uppercase; color: var(--muted); padding: 1.2cqw 0 1cqw; border-bottom: .36cqw solid transparent; }
+.tab.active { color: var(--fg); border-bottom-color: var(--fg); }
+.tog { display: inline-flex; align-items: center; gap: 1.1cqw; font: 600 2.05cqw/1 var(--sans); letter-spacing: .13em; text-transform: uppercase; color: var(--muted); padding: 1.2cqw 0 1cqw; }
+.tog::before { content: ""; width: 1.7cqw; height: 1.7cqw; border: 1px solid currentColor; }
+.tog.on { color: var(--fg); }
+.tog.on::before { background: var(--fg); border-color: var(--fg); }
+.poster-stage { flex: 1; min-height: 0; position: relative; margin: 2.4cqw 0; }
+.poster-canvas {
+  position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%;
+  box-shadow: 0 3.4cqw 8cqw rgba(25,24,23,.26), 0 .6cqw 1.6cqw rgba(25,24,23,.18);
+}
+.poster-actions { display: flex; flex-direction: column; gap: 2.2cqw; }
+.poster-btns { display: grid; grid-template-columns: 1fr auto; gap: 2cqw; align-items: stretch; }
+.btn-primary {
+  height: 8.2cqw; padding: 0 3.2cqw; background: var(--ink); color: var(--paper);
+  display: flex; align-items: center; justify-content: space-between; gap: 2cqw;
+  font: 600 2.9cqw/1 var(--sans); letter-spacing: -.005em;
+}
+.btn-primary .dim { font: 500 2cqw/1 var(--mono); opacity: .6; }
+.btn-sec {
+  height: 8.2cqw; padding: 0 3cqw; border: 1.5px solid var(--ink); color: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center;
+  font: 600 2.6cqw/1 var(--sans); white-space: nowrap;
+}
+.poster-share { display: flex; align-items: center; justify-content: space-between; gap: 2.6cqw; padding-top: .2cqw; }
+.poster-share .share-grp { display: inline-flex; align-items: center; gap: 3.4cqw; }
+.btn-text { font: 600 2.05cqw/1 var(--sans); letter-spacing: .13em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: .45cqw; }
+
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="phone theme-ink" id="phone">
+    <div class="grain" id="grain"></div>
+
+    <div class="hud-top">
+      <div class="bars" id="bars"></div>
+      <div class="hud-row">
+        <span class="hud-brand">Agent Wrapped <b id="hudYear">2026</b></span>
+        <button class="hud-btn" id="btnPause">Pause</button>
+      </div>
+    </div>
+
+    <main class="stage" id="stage"></main>
+
+    <div class="hud-foot">
+      <span id="footIdx">01 / 10</span>
+      <div class="nav-arrows">
+        <button class="nav-arrow" id="btnPrev" aria-label="Previous">←</button>
+        <button class="nav-arrow" id="btnNext" aria-label="Next">→</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"year": 2026, "generated_at": "2026-12-08T09:30:00", "date_range": {"start": "2026-10-05", "end": "2026-12-08"}, "totals": {"hours_together": 214.6, "agent_hours": 987.2, "leverage": 4.6, "sessions": 2040, "prompts": 3669, "turns": 118771, "tool_calls": 139186, "subagents": 744, "active_days": 58, "span_days": 65, "projects": 23, "tokens_total": 16896313478, "tokens_in": 339615900, "tokens_out": 158825346, "tokens_cache_write": 495061987, "tokens_cache_read": 15902810245, "cache_read_share": 0.9412, "api_cost_usd": 19518.02, "longest_streak_days": 52, "streak_start": "2026-10-18", "streak_end": "2026-12-08", "peak_parallel_sessions": 8, "peak_parallel_at": "2026-11-19T21:40", "peak_parallel_agents": 5, "longest_focus_hours": 9.4}, "peak_parallel_window": {"start": "2026-11-19T21:40", "end": "2026-11-19T21:50", "session_count": 8, "lanes": [{"agent": "claude-code", "s": 0.0, "e": 0.485, "events": 40}, {"agent": "claude-code", "s": 0.074, "e": 0.519, "events": 64}, {"agent": "gemini-cli", "s": 0.124, "e": 0.881, "events": 53}, {"agent": "codex", "s": 0.127, "e": 0.603, "events": 28}, {"agent": "codex", "s": 0.148, "e": 0.752, "events": 63}, {"agent": "antigravity", "s": 0.212, "e": 0.617, "events": 22}, {"agent": "codex", "s": 0.22, "e": 0.834, "events": 44}, {"agent": "cursor", "s": 0.259, "e": 0.679, "events": 14}]}, "agents": [{"id": "claude-code", "name": "Claude Code", "short": "Claude", "color": "#D97757", "agent_hours": 406.7, "share": 0.412, "sessions": 612, "prompts": 1384, "turns": 61240, "tokens": 9812440210, "cost_usd": 14206.18, "tool_calls": 72918, "active_days": 55}, {"id": "codex", "name": "Codex", "short": "Codex", "color": "#10A37F", "agent_hours": 264.6, "share": 0.268, "sessions": 905, "prompts": 1122, "turns": 33610, "tokens": 4016221904, "cost_usd": 3418.62, "tool_calls": 36207, "active_days": 41}, {"id": "antigravity", "name": "Antigravity", "short": "Antigravity", "color": "#4E8DF5", "agent_hours": 184.6, "share": 0.187, "sessions": 288, "prompts": 642, "turns": 14905, "tokens": 2207918334, "cost_usd": 1284.4, "tool_calls": 19330, "active_days": 27}, {"id": "cursor", "name": "Cursor", "short": "Cursor", "color": "#8B6DF6", "agent_hours": 92.8, "share": 0.094, "sessions": 171, "prompts": 403, "turns": 6812, "tokens": 611402118, "cost_usd": 512.07, "tool_calls": 8120, "active_days": 19}, {"id": "gemini-cli", "name": "Gemini CLI", "short": "Gemini", "color": "#E8A838", "agent_hours": 38.5, "share": 0.039, "sessions": 64, "prompts": 118, "turns": 2204, "tokens": 248330912, "cost_usd": 96.75, "tool_calls": 2611, "active_days": 11}], "shift_day": {"date": "2026-10-24", "agent": "antigravity", "hours": 4.2}, "daily_stack": [{"date": "2026-10-05", "claude-code": 1.98, "codex": 0.3, "antigravity": 0.43, "cursor": 0.0, "gemini-cli": 0.0}, {"date": "2026-10-06", "claude-code": 4.4, "codex": 0.76, "antigravity": 0.61, "cursor": 0.25, "gemini-cli": 0.0}, {"date": "2026-10-08", "claude-code": 5.38, "codex": 0.97, "antigravity": 0.77, "cursor": 0.27, "gemini-cli": 0.0}, {"date": "2026-10-09", "claude-code": 4.67, "codex": 0.96, "antigravity": 0.63, "cursor": 0.0, "gemini-cli": 0.11}, {"date": "2026-10-15", "claude-code": 4.82, "codex": 0.82, "antigravity": 0.34, "cursor": 0.19, "gemini-cli": 0.0}, {"date": "2026-10-16", "claude-code": 4.33, "codex": 0.78, "antigravity": 1.19, "cursor": 0.25, "gemini-cli": 0.16}, {"date": "2026-10-18", "claude-code": 3.5, "codex": 0.99, "antigravity": 0.57, "cursor": 0.28, "gemini-cli": 0.09}, {"date": "2026-10-19", "claude-code": 6.46, "codex": 1.21, "antigravity": 0.44, "cursor": 0.33, "gemini-cli": 0.12}, {"date": "2026-10-20", "claude-code": 12.27, "codex": 0.96, "antigravity": 1.03, "cursor": 0.41, "gemini-cli": 0.0}, {"date": "2026-10-21", "claude-code": 4.72, "codex": 2.22, "antigravity": 2.01, "cursor": 2.42, "gemini-cli": 0.0}, {"date": "2026-10-22", "claude-code": 9.38, "codex": 1.79, "antigravity": 1.0, "cursor": 0.0, "gemini-cli": 0.0}, {"date": "2026-10-23", "claude-code": 10.21, "codex": 1.56, "antigravity": 0.71, "cursor": 0.49, "gemini-cli": 0.0}, {"date": "2026-10-24", "claude-code": 2.9, "codex": 1.37, "antigravity": 4.24, "cursor": 0.44, "gemini-cli": 0.14}, {"date": "2026-10-25", "claude-code": 6.47, "codex": 1.02, "antigravity": 0.73, "cursor": 0.2, "gemini-cli": 0.15}, {"date": "2026-10-26", "claude-code": 6.77, "codex": 1.46, "antigravity": 1.07, "cursor": 0.47, "gemini-cli": 0.0}, {"date": "2026-10-27", "claude-code": 10.43, "codex": 1.63, "antigravity": 1.1, "cursor": 0.34, "gemini-cli": 0.23}, {"date": "2026-10-28", "claude-code": 7.34, "codex": 1.26, "antigravity": 0.85, "cursor": 0.0, "gemini-cli": 0.18}, {"date": "2026-10-29", "claude-code": 9.82, "codex": 2.6, "antigravity": 1.92, "cursor": 0.0, "gemini-cli": 0.0}, {"date": "2026-10-30", "claude-code": 10.8, "codex": 2.8, "antigravity": 1.19, "cursor": 0.0, "gemini-cli": 0.0}, {"date": "2026-10-31", "claude-code": 3.23, "codex": 1.92, "antigravity": 4.1, "cursor": 0.0, "gemini-cli": 0.0}, {"date": "2026-11-01", "claude-code": 6.45, "codex": 0.91, "antigravity": 0.84, "cursor": 0.26, "gemini-cli": 0.14}, {"date": "2026-11-02", "claude-code": 14.55, "codex": 2.85, "antigravity": 1.17, "cursor": 0.52, "gemini-cli": 0.43}, {"date": "2026-11-03", "claude-code": 2.78, "codex": 2.06, "antigravity": 5.27, "cursor": 0.75, "gemini-cli": 0.0}, {"date": "2026-11-04", "claude-code": 8.92, "codex": 1.06, "antigravity": 0.43, "cursor": 0.0, "gemini-cli": 0.24}, {"date": "2026-11-05", "claude-code": 11.42, "codex": 3.45, "antigravity": 1.59, "cursor": 1.33, "gemini-cli": 0.34}, {"date": "2026-11-06", "claude-code": 12.83, "codex": 1.04, "antigravity": 1.28, "cursor": 0.0, "gemini-cli": 0.21}, {"date": "2026-11-07", "claude-code": 3.56, "codex": 1.12, "antigravity": 6.34, "cursor": 0.61, "gemini-cli": 0.0}, {"date": "2026-11-08", "claude-code": 9.4, "codex": 1.28, "antigravity": 1.44, "cursor": 0.8, "gemini-cli": 0.0}, {"date": "2026-11-09", "claude-code": 4.13, "codex": 9.79, "antigravity": 1.34, "cursor": 0.97, "gemini-cli": 0.0}, {"date": "2026-11-10", "claude-code": 3.11, "codex": 6.51, "antigravity": 1.31, "cursor": 0.52, "gemini-cli": 0.0}, {"date": "2026-11-11", "claude-code": 2.49, "codex": 9.87, "antigravity": 1.81, "cursor": 0.61, "gemini-cli": 0.16}, {"date": "2026-11-12", "claude-code": 3.78, "codex": 15.36, "antigravity": 2.06, "cursor": 1.19, "gemini-cli": 0.0}, {"date": "2026-11-13", "claude-code": 3.14, "codex": 8.43, "antigravity": 0.73, "cursor": 0.65, "gemini-cli": 0.0}, {"date": "2026-11-14", "claude-code": 2.67, "codex": 1.61, "antigravity": 4.4, "cursor": 0.69, "gemini-cli": 0.16}, {"date": "2026-11-15", "claude-code": 7.78, "codex": 2.46, "antigravity": 1.78, "cursor": 0.82, "gemini-cli": 0.31}, {"date": "2026-11-16", "claude-code": 8.75, "codex": 12.8, "antigravity": 3.09, "cursor": 0.0, "gemini-cli": 0.9}, {"date": "2026-11-17", "claude-code": 3.78, "codex": 13.9, "antigravity": 4.2, "cursor": 1.71, "gemini-cli": 0.0}, {"date": "2026-11-18", "claude-code": 10.33, "codex": 1.13, "antigravity": 0.88, "cursor": 0.26, "gemini-cli": 0.1}, {"date": "2026-11-19", "claude-code": 12.93, "codex": 32.45, "antigravity": 3.94, "cursor": 3.81, "gemini-cli": 0.0}, {"date": "2026-11-20", "claude-code": 15.94, "codex": 2.05, "antigravity": 2.4, "cursor": 0.59, "gemini-cli": 0.19}, {"date": "2026-11-21", "claude-code": 2.13, "codex": 1.31, "antigravity": 5.35, "cursor": 0.68, "gemini-cli": 0.0}, {"date": "2026-11-22", "claude-code": 10.08, "codex": 1.07, "antigravity": 1.11, "cursor": 0.37, "gemini-cli": 0.23}, {"date": "2026-11-23", "claude-code": 14.95, "codex": 1.08, "antigravity": 1.25, "cursor": 0.0, "gemini-cli": 0.2}, {"date": "2026-11-24", "claude-code": 4.44, "codex": 6.52, "antigravity": 3.07, "cursor": 8.91, "gemini-cli": 0.58}, {"date": "2026-11-25", "claude-code": 13.52, "codex": 1.57, "antigravity": 1.78, "cursor": 0.41, "gemini-cli": 0.35}, {"date": "2026-11-26", "claude-code": 11.02, "codex": 8.08, "antigravity": 3.15, "cursor": 0.0, "gemini-cli": 0.0}, {"date": "2026-11-27", "claude-code": 21.0, "codex": 1.94, "antigravity": 1.53, "cursor": 0.93, "gemini-cli": 0.53}, {"date": "2026-11-28", "claude-code": 6.91, "codex": 3.05, "antigravity": 6.83, "cursor": 0.0, "gemini-cli": 0.0}, {"date": "2026-11-29", "claude-code": 12.67, "codex": 1.41, "antigravity": 1.39, "cursor": 0.0, "gemini-cli": 0.28}, {"date": "2026-11-30", "claude-code": 24.72, "codex": 4.61, "antigravity": 5.44, "cursor": 1.72, "gemini-cli": 0.0}, {"date": "2026-12-01", "claude-code": 15.27, "codex": 1.58, "antigravity": 2.13, "cursor": 0.0, "gemini-cli": 0.0}, {"date": "2026-12-02", "claude-code": 3.94, "codex": 1.55, "antigravity": 10.0, "cursor": 1.16, "gemini-cli": 0.48}, {"date": "2026-12-03", "claude-code": 21.52, "codex": 3.19, "antigravity": 2.4, "cursor": 0.98, "gemini-cli": 0.0}, {"date": "2026-12-04", "claude-code": 16.67, "codex": 4.31, "antigravity": 2.6, "cursor": 0.58, "gemini-cli": 0.0}, {"date": "2026-12-05", "claude-code": 2.82, "codex": 1.48, "antigravity": 5.98, "cursor": 0.55, "gemini-cli": 0.0}, {"date": "2026-12-06", "claude-code": 7.51, "codex": 1.01, "antigravity": 1.47, "cursor": 0.0, "gemini-cli": 0.0}, {"date": "2026-12-07", "claude-code": 13.86, "codex": 3.06, "antigravity": 1.14, "cursor": 1.13, "gemini-cli": 0.0}, {"date": "2026-12-08", "claude-code": 14.02, "codex": 1.9, "antigravity": 1.74, "cursor": 0.0, "gemini-cli": 0.31}], "model_roles": [{"name": "Claude Opus 5.5", "family": "claude-code", "primary_agent": "claude-code", "color": "#D97757", "role_key": "heavy_lifter", "role_title": "Heavy Lifter", "tagline": "Longest deep sessions", "proof": "74m avg session · 286.4h total", "share": 0.2814, "turns": 33420, "sessions": 232, "agent_hours": 286.4, "avg_session_min": 74.1, "tokens": 6102884310, "cost_usd": 10918.4, "tool_calls": 41208, "tools_per_turn": 1.23, "night_share": 0.118, "peak_hour": 10, "dna": {"shell": 0.412, "edit": 0.208, "read": 0.322, "orchestrate": 0.058}}, {"name": "GPT-6.2 Astra", "family": "codex", "primary_agent": "codex", "color": "#10A37F", "role_key": "orchestrator", "role_title": "Orchestrator", "tagline": "Delegation & workflows", "proof": "17% delegation & tasks · 402 sessions", "share": 0.1702, "turns": 20214, "sessions": 402, "agent_hours": 163.0, "avg_session_min": 24.3, "tokens": 2310402118, "cost_usd": 2066.3, "tool_calls": 21995, "tools_per_turn": 1.09, "night_share": 0.204, "peak_hour": 22, "dna": {"shell": 0.388, "edit": 0.132, "read": 0.31, "orchestrate": 0.17}}, {"name": "Claude Sonnet 5.5", "family": "claude-code", "primary_agent": "claude-code", "color": "#D97757", "role_key": "code_surgeon", "role_title": "Code Surgeon", "tagline": "Highest direct edit share", "proof": "31% direct edits · 38% read · 4% orchestrate", "share": 0.1361, "turns": 16164, "sessions": 271, "agent_hours": 112.6, "avg_session_min": 24.9, "tokens": 2841009402, "cost_usd": 2604.88, "tool_calls": 19880, "tools_per_turn": 1.23, "night_share": 0.071, "peak_hour": 14, "dna": {"shell": 0.272, "edit": 0.31, "read": 0.378, "orchestrate": 0.04}}, {"name": "Gemini 4 Neon", "family": "antigravity", "primary_agent": "antigravity", "color": "#4E8DF5", "role_key": "scout", "role_title": "Scout", "tagline": "Read & research specialist", "proof": "58% read & research · 7.3× read-to-edit", "share": 0.1104, "turns": 13118, "sessions": 196, "agent_hours": 140.2, "avg_session_min": 42.9, "tokens": 1784330201, "cost_usd": 1011.26, "tool_calls": 15402, "tools_per_turn": 1.17, "night_share": 0.052, "peak_hour": 15, "dna": {"shell": 0.268, "edit": 0.079, "read": 0.58, "orchestrate": 0.073}}, {"name": "GPT-6.2 Sol", "family": "codex", "primary_agent": "codex", "color": "#10A37F", "role_key": "midnight_copilot", "role_title": "Midnight Co-Pilot", "tagline": "Late-night companion", "proof": "34% after midnight · peak 1 AM", "share": 0.0846, "turns": 10052, "sessions": 318, "agent_hours": 71.8, "avg_session_min": 13.5, "tokens": 1204118003, "cost_usd": 1018.42, "tool_calls": 11207, "tools_per_turn": 1.11, "night_share": 0.341, "peak_hour": 1, "dna": {"shell": 0.61, "edit": 0.142, "read": 0.226, "orchestrate": 0.022}}, {"name": "Cursor Composer 2", "family": "cursor", "primary_agent": "cursor", "color": "#8B6DF6", "role_key": "shell_operator", "role_title": "Shell Operator", "tagline": "Terminal-first execution", "proof": "76% shell commands · 7,402 tool calls", "share": 0.0532, "turns": 6312, "sessions": 158, "agent_hours": 84.1, "avg_session_min": 31.9, "tokens": 588402117, "cost_usd": 481.9, "tool_calls": 7402, "tools_per_turn": 1.17, "night_share": 0.088, "peak_hour": 16, "dna": {"shell": 0.762, "edit": 0.118, "read": 0.11, "orchestrate": 0.01}}, {"name": "Claude Haiku 5.5", "family": "claude-code", "primary_agent": "claude-code", "color": "#D97757", "role_key": "sprinter", "role_title": "Sprinter", "tagline": "Short rapid-fire sessions", "proof": "6m avg session · 4,211 turns", "share": 0.0354, "turns": 4211, "sessions": 109, "agent_hours": 11.2, "avg_session_min": 6.2, "tokens": 312118440, "cost_usd": 210.36, "tool_calls": 4490, "tools_per_turn": 1.07, "night_share": 0.098, "peak_hour": 11, "dna": {"shell": 0.502, "edit": 0.12, "read": 0.36, "orchestrate": 0.018}}, {"name": "GPT-6.1 Sol", "family": "codex", "primary_agent": "codex", "color": "#10A37F", "role_key": "sprinter", "role_title": "Sprinter", "tagline": "Short rapid-fire sessions", "proof": "8m avg session · 2,940 turns", "share": 0.0247, "turns": 2940, "sessions": 185, "agent_hours": 24.8, "avg_session_min": 8.0, "tokens": 501701783, "cost_usd": 333.9, "tool_calls": 3005, "tools_per_turn": 1.02, "night_share": 0.162, "peak_hour": 9, "dna": {"shell": 0.548, "edit": 0.172, "read": 0.262, "orchestrate": 0.018}}, {"name": "Gemini 4 Hydrogen", "family": "gemini-cli", "primary_agent": "gemini-cli", "color": "#E8A838", "role_key": "scout", "role_title": "Scout", "tagline": "Read & research specialist", "proof": "61% read & research · 9.4× read-to-edit", "share": 0.0185, "turns": 2204, "sessions": 64, "agent_hours": 38.5, "avg_session_min": 36.1, "tokens": 248330912, "cost_usd": 96.75, "tool_calls": 2611, "tools_per_turn": 1.18, "night_share": 0.041, "peak_hour": 13, "dna": {"shell": 0.28, "edit": 0.065, "read": 0.61, "orchestrate": 0.045}}, {"name": "Gemini 4 Carbon", "family": "antigravity", "primary_agent": "antigravity", "color": "#4E8DF5", "role_key": "specialist", "role_title": "Specialist", "tagline": "Targeted auxiliary turns", "proof": "1,787 turns · 34.6h total", "share": 0.015, "turns": 1787, "sessions": 92, "agent_hours": 34.6, "avg_session_min": 22.6, "tokens": 423588133, "cost_usd": 273.14, "tool_calls": 3928, "tools_per_turn": 2.2, "night_share": 0.06, "peak_hour": 17, "dna": {"shell": 0.34, "edit": 0.21, "read": 0.38, "orchestrate": 0.07}}, {"name": "Cursor Tab Agent", "family": "cursor", "primary_agent": "cursor", "color": "#8B6DF6", "role_key": "sprinter", "role_title": "Sprinter", "tagline": "Short rapid-fire sessions", "proof": "5m avg session · 500 turns", "share": 0.0042, "turns": 500, "sessions": 13, "agent_hours": 8.7, "avg_session_min": 4.8, "tokens": 23000001, "cost_usd": 30.17, "tool_calls": 718, "tools_per_turn": 1.44, "night_share": 0.0, "peak_hour": 20, "dna": {"shell": 0.31, "edit": 0.44, "read": 0.24, "orchestrate": 0.01}}], "daily": {"2026-10-05": 0.9, "2026-10-06": 1.36, "2026-10-08": 1.53, "2026-10-09": 2.04, "2026-10-15": 1.45, "2026-10-16": 1.71, "2026-10-18": 1.38, "2026-10-19": 2.52, "2026-10-20": 3.04, "2026-10-21": 2.67, "2026-10-22": 3.13, "2026-10-23": 3.31, "2026-10-24": 1.85, "2026-10-25": 1.7, "2026-10-26": 2.39, "2026-10-27": 3.34, "2026-10-28": 2.21, "2026-10-29": 4.02, "2026-10-30": 3.19, "2026-10-31": 2.32, "2026-11-01": 2.18, "2026-11-02": 4.05, "2026-11-03": 2.83, "2026-11-04": 3.01, "2026-11-05": 5.21, "2026-11-06": 5.17, "2026-11-07": 2.69, "2026-11-08": 3.08, "2026-11-09": 4.17, "2026-11-10": 2.84, "2026-11-11": 3.77, "2026-11-12": 4.57, "2026-11-13": 3.74, "2026-11-14": 2.41, "2026-11-15": 3.28, "2026-11-16": 5.44, "2026-11-17": 5.07, "2026-11-18": 3.09, "2026-11-19": 10.91, "2026-11-20": 4.5, "2026-11-21": 2.64, "2026-11-22": 2.63, "2026-11-23": 5.62, "2026-11-24": 5.35, "2026-11-25": 3.83, "2026-11-26": 5.54, "2026-11-27": 6.68, "2026-11-28": 3.36, "2026-11-29": 3.15, "2026-11-30": 7.72, "2026-12-01": 4.82, "2026-12-02": 5.64, "2026-12-03": 8.08, "2026-12-04": 6.07, "2026-12-05": 3.49, "2026-12-06": 2.21, "2026-12-07": 5.06, "2026-12-08": 4.64}, "daily_agent": {"2026-10-05": "claude-code", "2026-10-06": "claude-code", "2026-10-08": "claude-code", "2026-10-09": "claude-code", "2026-10-15": "claude-code", "2026-10-16": "claude-code", "2026-10-18": "claude-code", "2026-10-19": "claude-code", "2026-10-20": "claude-code", "2026-10-21": "claude-code", "2026-10-22": "claude-code", "2026-10-23": "claude-code", "2026-10-24": "antigravity", "2026-10-25": "claude-code", "2026-10-26": "claude-code", "2026-10-27": "claude-code", "2026-10-28": "claude-code", "2026-10-29": "claude-code", "2026-10-30": "claude-code", "2026-10-31": "antigravity", "2026-11-01": "claude-code", "2026-11-02": "claude-code", "2026-11-03": "antigravity", "2026-11-04": "claude-code", "2026-11-05": "claude-code", "2026-11-06": "claude-code", "2026-11-07": "antigravity", "2026-11-08": "claude-code", "2026-11-09": "codex", "2026-11-10": "codex", "2026-11-11": "codex", "2026-11-12": "codex", "2026-11-13": "codex", "2026-11-14": "antigravity", "2026-11-15": "claude-code", "2026-11-16": "codex", "2026-11-17": "codex", "2026-11-18": "claude-code", "2026-11-19": "codex", "2026-11-20": "claude-code", "2026-11-21": "antigravity", "2026-11-22": "claude-code", "2026-11-23": "claude-code", "2026-11-24": "cursor", "2026-11-25": "claude-code", "2026-11-26": "mixed", "2026-11-27": "claude-code", "2026-11-28": "claude-code", "2026-11-29": "claude-code", "2026-11-30": "claude-code", "2026-12-01": "claude-code", "2026-12-02": "antigravity", "2026-12-03": "claude-code", "2026-12-04": "claude-code", "2026-12-05": "antigravity", "2026-12-06": "claude-code", "2026-12-07": "claude-code", "2026-12-08": "claude-code"}, "daily_agent_days": {"claude-code": 40, "antigravity": 8, "codex": 8, "cursor": 1}, "busiest_day": {"date": "2026-11-19", "hours": 10.9, "prompts": 188, "agent": "codex"}, "hours": [5.16, 3.61, 2.06, 0.86, 0.34, 0.26, 0.52, 1.89, 5.84, 11.69, 16.5, 15.81, 10.49, 11.86, 14.44, 15.13, 13.92, 11.0, 9.11, 11.86, 14.78, 15.98, 12.72, 8.77], "hour_agent": ["codex", "codex", "codex", "codex", "claude-code", "claude-code", "claude-code", "claude-code", "claude-code", "claude-code", "claude-code", "claude-code", "claude-code", "claude-code", "claude-code", "claude-code", "claude-code", "claude-code", "claude-code", "claude-code", "claude-code", "claude-code", "codex", "codex"], "hour_agents": [{"claude-code": 9.02, "codex": 13.31, "antigravity": 3.81, "cursor": 1.5, "gemini-cli": 0.68}, {"claude-code": 14.2, "codex": 18.65, "antigravity": 7.5, "cursor": 4.2, "gemini-cli": 1.74}, {"claude-code": 13.19, "codex": 17.66, "antigravity": 4.57, "cursor": 2.31, "gemini-cli": 1.09}, {"claude-code": 7.71, "codex": 15.65, "antigravity": 4.66, "cursor": 1.54, "gemini-cli": 0.83}, {"claude-code": 5.06, "codex": 5.0, "antigravity": 2.65, "cursor": 1.71, "gemini-cli": 0.53}, {"claude-code": 5.55, "codex": 4.77, "antigravity": 2.7, "cursor": 1.23, "gemini-cli": 0.46}, {"claude-code": 6.36, "codex": 3.39, "antigravity": 3.36, "cursor": 1.64, "gemini-cli": 0.69}, {"claude-code": 8.92, "codex": 4.61, "antigravity": 3.54, "cursor": 1.43, "gemini-cli": 0.75}, {"claude-code": 13.25, "codex": 7.78, "antigravity": 5.41, "cursor": 2.75, "gemini-cli": 1.04}, {"claude-code": 21.34, "codex": 13.18, "antigravity": 6.51, "cursor": 3.44, "gemini-cli": 1.99}, {"claude-code": 27.78, "codex": 15.4, "antigravity": 10.01, "cursor": 4.29, "gemini-cli": 2.34}, {"claude-code": 22.48, "codex": 16.74, "antigravity": 10.17, "cursor": 6.0, "gemini-cli": 2.51}, {"claude-code": 15.73, "codex": 11.64, "antigravity": 10.04, "cursor": 4.23, "gemini-cli": 1.47}, {"claude-code": 17.08, "codex": 12.63, "antigravity": 11.0, "cursor": 4.73, "gemini-cli": 1.49}, {"claude-code": 21.41, "codex": 13.42, "antigravity": 12.14, "cursor": 4.74, "gemini-cli": 2.38}, {"claude-code": 22.24, "codex": 10.59, "antigravity": 16.78, "cursor": 4.91, "gemini-cli": 1.47}, {"claude-code": 20.58, "codex": 9.48, "antigravity": 15.79, "cursor": 5.29, "gemini-cli": 1.51}, {"claude-code": 15.59, "codex": 11.71, "antigravity": 11.89, "cursor": 3.94, "gemini-cli": 1.41}, {"claude-code": 14.97, "codex": 10.57, "antigravity": 7.23, "cursor": 4.71, "gemini-cli": 1.81}, {"claude-code": 21.62, "codex": 10.51, "antigravity": 8.26, "cursor": 4.5, "gemini-cli": 2.04}, {"claude-code": 22.52, "codex": 16.75, "antigravity": 8.61, "cursor": 4.77, "gemini-cli": 2.4}, {"claude-code": 22.89, "codex": 14.57, "antigravity": 10.75, "cursor": 7.07, "gemini-cli": 3.1}, {"claude-code": 17.53, "codex": 19.93, "antigravity": 7.76, "cursor": 2.88, "gemini-cli": 1.21}, {"claude-code": 13.14, "codex": 16.31, "antigravity": 4.98, "cursor": 3.02, "gemini-cli": 0.9}], "peak_hour": 10, "peak_hour_label": "10 AM", "dual_peaks": [{"hour": 10, "label": "10 AM", "hours": 16.5}, {"hour": 21, "label": "9 PM", "hours": 15.98}], "night_share": 0.056, "night_agent": "codex", "projects": [{"name": "synth-studio", "hours": 241.8, "sessions": 318, "primary_agent": "claude-code", "agents": {"claude-code": 125.74, "codex": 50.78, "antigravity": 45.94, "cursor": 19.34}}, {"name": "api-gateway", "hours": 188.3, "sessions": 402, "primary_agent": "codex", "agents": {"codex": 109.21, "claude-code": 56.49, "gemini-cli": 13.18, "cursor": 9.42}}, {"name": "shader-lab", "hours": 132.6, "sessions": 151, "primary_agent": "antigravity", "agents": {"antigravity": 72.93, "claude-code": 35.8, "cursor": 23.87}}, {"name": "docs-engine", "hours": 96.4, "sessions": 209, "primary_agent": "claude-code", "agents": {"claude-code": 45.31, "codex": 31.81, "gemini-cli": 19.28}}, {"name": "cli-kit", "hours": 71.9, "sessions": 266, "primary_agent": "codex", "agents": {"codex": 31.64, "cursor": 22.29, "claude-code": 17.98}}, {"name": "dotfiles", "hours": 22.7, "sessions": 517, "primary_agent": "claude-code", "agents": {"claude-code": 13.85, "codex": 6.58, "gemini-cli": 2.27}}], "most_returned_project": {"name": "dotfiles", "hours": 22.7, "sessions": 517, "primary_agent": "claude-code"}, "longest_focus": {"hours": 9.4, "start": "2026-11-19T11:05", "end": "2026-11-19T20:29", "prompts": 118, "agents": ["claude-code", "codex", "antigravity"], "agent_counts": {"claude-code": 68, "codex": 36, "antigravity": 14}, "prompt_ticks": [{"t": 0.0, "agent": "claude-code"}, {"t": 0.0016, "agent": "codex"}, {"t": 0.0261, "agent": "codex"}, {"t": 0.0555, "agent": "antigravity"}, {"t": 0.0685, "agent": "claude-code"}, {"t": 0.0722, "agent": "claude-code"}, {"t": 0.0784, "agent": "antigravity"}, {"t": 0.0839, "agent": "claude-code"}, {"t": 0.097, "agent": "antigravity"}, {"t": 0.1021, "agent": "codex"}, {"t": 0.1242, "agent": "codex"}, {"t": 0.1267, "agent": "codex"}, {"t": 0.1302, "agent": "codex"}, {"t": 0.1365, "agent": "claude-code"}, {"t": 0.1392, "agent": "claude-code"}, {"t": 0.1466, "agent": "claude-code"}, {"t": 0.1678, "agent": "codex"}, {"t": 0.1764, "agent": "codex"}, {"t": 0.1818, "agent": "claude-code"}, {"t": 0.2008, "agent": "claude-code"}, {"t": 0.2017, "agent": "claude-code"}, {"t": 0.2081, "agent": "claude-code"}, {"t": 0.2378, "agent": "codex"}, {"t": 0.2454, "agent": "claude-code"}, {"t": 0.273, "agent": "antigravity"}, {"t": 0.276, "agent": "claude-code"}, {"t": 0.2793, "agent": "antigravity"}, {"t": 0.2835, "agent": "claude-code"}, {"t": 0.2992, "agent": "claude-code"}, {"t": 0.3047, "agent": "codex"}, {"t": 0.3169, "agent": "codex"}, {"t": 0.3224, "agent": "claude-code"}, {"t": 0.3465, "agent": "claude-code"}, {"t": 0.3468, "agent": "claude-code"}, {"t": 0.3481, "agent": "claude-code"}, {"t": 0.3542, "agent": "claude-code"}, {"t": 0.3589, "agent": "codex"}, {"t": 0.3666, "agent": "antigravity"}, {"t": 0.3676, "agent": "claude-code"}, {"t": 0.3697, "agent": "claude-code"}, {"t": 0.3712, "agent": "claude-code"}, {"t": 0.3722, "agent": "claude-code"}, {"t": 0.4701, "agent": "claude-code"}, {"t": 0.4726, "agent": "codex"}, {"t": 0.4928, "agent": "claude-code"}, {"t": 0.4943, "agent": "codex"}, {"t": 0.5096, "agent": "codex"}, {"t": 0.5287, "agent": "codex"}, {"t": 0.5554, "agent": "antigravity"}, {"t": 0.5707, "agent": "claude-code"}, {"t": 0.5933, "agent": "antigravity"}, {"t": 0.6217, "agent": "antigravity"}, {"t": 0.6221, "agent": "claude-code"}, {"t": 0.6309, "agent": "claude-code"}, {"t": 0.6309, "agent": "codex"}, {"t": 0.6524, "agent": "claude-code"}, {"t": 0.6624, "agent": "codex"}, {"t": 0.6685, "agent": "codex"}, {"t": 0.6689, "agent": "claude-code"}, {"t": 0.6753, "agent": "claude-code"}, {"t": 0.6776, "agent": "claude-code"}, {"t": 0.6817, "agent": "claude-code"}, {"t": 0.691, "agent": "claude-code"}, {"t": 0.6933, "agent": "codex"}, {"t": 0.6967, "agent": "claude-code"}, {"t": 0.7053, "agent": "claude-code"}, {"t": 0.7061, "agent": "claude-code"}, {"t": 0.7175, "agent": "claude-code"}, {"t": 0.7409, "agent": "antigravity"}, {"t": 0.7553, "agent": "claude-code"}, {"t": 0.7651, "agent": "codex"}, {"t": 0.7708, "agent": "claude-code"}, {"t": 0.7708, "agent": "claude-code"}, {"t": 0.7989, "agent": "claude-code"}, {"t": 0.8034, "agent": "codex"}, {"t": 0.807, "agent": "codex"}, {"t": 0.8157, "agent": "claude-code"}, {"t": 0.8197, "agent": "claude-code"}, {"t": 0.8227, "agent": "antigravity"}, {"t": 0.8296, "agent": "claude-code"}, {"t": 0.8359, "agent": "codex"}, {"t": 0.847, "agent": "codex"}, {"t": 0.8493, "agent": "claude-code"}, {"t": 0.8729, "agent": "codex"}, {"t": 0.8819, "agent": "claude-code"}, {"t": 0.8831, "agent": "codex"}, {"t": 0.8874, "agent": "claude-code"}, {"t": 0.8923, "agent": "claude-code"}, {"t": 0.8936, "agent": "codex"}, {"t": 0.901, "agent": "claude-code"}, {"t": 0.9158, "agent": "claude-code"}, {"t": 0.9164, "agent": "claude-code"}, {"t": 0.919, "agent": "antigravity"}, {"t": 0.9338, "agent": "claude-code"}, {"t": 0.945, "agent": "claude-code"}, {"t": 0.9479, "agent": "claude-code"}, {"t": 0.9494, "agent": "codex"}, {"t": 0.9514, "agent": "antigravity"}, {"t": 0.9633, "agent": "claude-code"}, {"t": 0.9801, "agent": "codex"}, {"t": 0.981, "agent": "claude-code"}, {"t": 0.9886, "agent": "codex"}, {"t": 0.9966, "agent": "claude-code"}, {"t": 1.0, "agent": "antigravity"}, {"t": 1.0, "agent": "codex"}, {"t": 1.0, "agent": "claude-code"}, {"t": 1.0, "agent": "claude-code"}, {"t": 1.0, "agent": "claude-code"}, {"t": 1.0, "agent": "claude-code"}, {"t": 1.0, "agent": "claude-code"}, {"t": 1.0, "agent": "claude-code"}, {"t": 1.0, "agent": "codex"}, {"t": 1.0, "agent": "claude-code"}, {"t": 1.0, "agent": "codex"}, {"t": 1.0, "agent": "codex"}, {"t": 1.0, "agent": "codex"}, {"t": 1.0, "agent": "claude-code"}, {"t": 1.0, "agent": "claude-code"}], "project": "synth-studio", "first_prompt": "make the oscillators feel warmer. like 1978 warm, not 2009 plugin warm"}, "archetype": {"key": "relentless_shipper", "title": "The Relentless Shipper", "line": "52 straight days on the board. Momentum wasn't a phase; it was the default.", "scores": {"relentless_shipper": 3.714, "conductor": 3.491, "marathoner": 2.089, "polyglot": 1.426, "terminal_whisperer": 0.781, "night_shift": 0.235}}, "adapter_counts": {"claude-code": {"events": 371592, "prompts": 1384, "turns": 61240, "tools": 72918}, "codex": {"events": 205026, "prompts": 1122, "turns": 33610, "tools": 36207}, "antigravity": {"events": 91356, "prompts": 642, "turns": 14905, "tools": 19330}, "cursor": {"events": 42081, "prompts": 403, "turns": 6812, "tools": 8120}, "gemini-cli": {"events": 13578, "prompts": 118, "turns": 2204, "tools": 2611}}};
+
+(function () {
+  if (!DATA) {
+    document.getElementById('stage').innerHTML = '<div class="card"><div class="headline">No data loaded.</div></div>';
+    return;
+  }
+
+  const Q = new URLSearchParams(location.search);
+  const STILL = Q.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (STILL) document.body.classList.add('still');
+
+  const INK = '#191817', PAPER = '#F5F1EA', CLAY = '#D97757', CLAY_DEEP = '#B85A3A';
+  const THEMES = {
+    ink: { bg: '#191817', fg: PAPER }, obsidian: { bg: '#0E0E0D', fg: PAPER },
+    paper: { bg: PAPER, fg: INK }, clay: { bg: CLAY, fg: INK },
+  };
+
+  const AGENT_COLORS = { 'claude-code': '#D97757', 'codex': '#10A37F', 'antigravity': '#4E8DF5', 'cursor': '#8B6DF6', 'gemini-cli': '#E8A838' };
+  const AGENT_NAMES = {}, AGENT_SHORT = {};
+  (DATA.agents || []).forEach(a => { AGENT_NAMES[a.id] = a.name; AGENT_SHORT[a.id] = a.short; AGENT_COLORS[a.id] = a.color; });
+
+  // Tool-DNA palette: deliberately distinct from every agent colour.
+  const DNA_KEYS = [['shell', 'Shell'], ['edit', 'Edit'], ['read', 'Read & web'], ['orchestrate', 'Orchestrate']];
+  const DNA_COLORS = { shell: '#E6DFD3', edit: '#F0B95B', read: '#7EA8BE', orchestrate: '#C98BB9' };
+
+  const phone = document.getElementById('phone');
+  const stage = document.getElementById('stage');
+  const barsEl = document.getElementById('bars');
+  const footIdx = document.getElementById('footIdx');
+  const btnPause = document.getElementById('btnPause');
+  document.getElementById('hudYear').textContent = DATA.year;
+
+  // ── Small utilities ────────────────────────────────────────────────
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function makeGrainTile(size, maxAlpha, seed) {
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    const x = c.getContext('2d'), im = x.createImageData(size, size), d = im.data, r = mulberry32(seed);
+    for (let i = 0; i < d.length; i += 4) {
+      const v = r() < 0.5 ? 18 : 238;
+      d[i] = d[i + 1] = d[i + 2] = v;
+      d[i + 3] = (r() * maxAlpha) | 0;
+    }
+    x.putImageData(im, 0, 0);
+    return c;
+  }
+  document.getElementById('grain').style.backgroundImage = 'url(' + makeGrainTile(140, 200, 11).toDataURL('image/png') + ')';
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const fmtInt = n => Math.round(Number(n) || 0).toLocaleString('en-US');
+  const fmtH = n => (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const fmtHr = n => { n = Number(n) || 0; return (n >= 100 ? fmtInt(n) : fmtH(n).replace(/\.0$/, '')) + 'h'; };
+  const fmtCompact = n => {
+    n = Number(n) || 0;
+    if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+    return String(Math.round(n));
+  };
+  const fmtUsd = n => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+  const fmtPct = r => (r > 0 && r < 0.005) ? '<1%' : Math.round((Number(r) || 0) * 100) + '%';
+  const parseDay = iso => new Date(iso.length === 10 ? iso + 'T12:00:00' : iso);
+  const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const fmtDate = iso => iso ? parseDay(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+  const fmtTime = iso => iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
+  const hourLabel = h => { const hh = ((h % 24) + 24) % 24; return (hh % 12 === 0 ? 12 : hh % 12) + (hh < 12 ? ' AM' : ' PM'); };
+  const D = ms => ` style="--d:${ms}ms"`;
+  const hexRgb = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const rgba = (hex, a) => { const [r, g, b] = hexRgb(hex); return `rgba(${r},${g},${b},${a})`; };
+  const mix = (h1, h2, t) => { const a = hexRgb(h1), b = hexRgb(h2); return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')'; };
+  const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const easeOut = (p, k = 3) => 1 - Math.pow(1 - Math.max(0, Math.min(1, p)), k);
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+
+  // Largest-remainder apportionment: integer counts that sum exactly to n.
+  function apportion(shares, n) {
+    const tot = shares.reduce((s, v) => s + v, 0) || 1;
+    const raw = shares.map(s => (s / tot) * n), base = raw.map(Math.floor);
+    const rem = n - base.reduce((s, v) => s + v, 0);
+    raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0]).slice(0, rem).forEach(([, i]) => base[i]++);
+    return base;
+  }
+
+  let curIdx = 0;
+  let paused = STILL;
+  let rafId = null;
+  let cardStart = 0;
+  let elapsedBeforePause = 0;
+  let cleanupFns = [];
+  let redrawFns = [];
+  // Optional deep links: ?poster=stats  ?size=portrait|wide  ?hide=cost,dir  ?flip=1
+  let posterMode = Q.get('poster') === 'stats' ? 'stats' : 'collectible';
+  let posterSize = ['story', 'portrait', 'wide'].includes(Q.get('size')) ? Q.get('size') : 'story';
+  let hideCost = (Q.get('hide') || '').includes('cost');
+  let hideProjects = (Q.get('hide') || '').includes('dir');
+
+  // Canvas text needs the web fonts decoded first; redraw whatever is on screen once they land.
+  const FONT_SPECS = [
+    '400 40px Newsreader', '500 40px Newsreader', 'italic 400 40px Newsreader', 'italic 500 40px Newsreader',
+    '400 14px Inter', '500 14px Inter', '600 14px Inter', '700 14px Inter',
+    '400 14px "JetBrains Mono"', '500 14px "JetBrains Mono"', '600 14px "JetBrains Mono"',
+  ];
+  if (document.fonts && document.fonts.load) {
+    Promise.all(FONT_SPECS.map(f => document.fonts.load(f).catch(() => null)))
+      .then(() => redrawFns.forEach(fn => { try { fn(); } catch (_) {} }));
+  }
+
+  function setText(ctx, font, color, align, baseline, spacingPx) {
+    ctx.font = font; ctx.fillStyle = color;
+    ctx.textAlign = align || 'left'; ctx.textBaseline = baseline || 'alphabetic';
+    try { ctx.letterSpacing = (spacingPx || 0) + 'px'; } catch (_) {}
+  }
+
+  // Generic animated canvas: draw(ctx, W, H, p, cq) with p = 0→1; cq = one container-width percent in px.
+  // Pass `logical` = [W, H] to draw in a fixed coordinate space scaled to the element.
+  function runCanvas(canvas, dur, draw, logical) {
+    if (!canvas) return;
+    const dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
+    const cssW = Math.max(40, canvas.clientWidth), cssH = Math.max(20, canvas.clientHeight);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = logical ? Math.round(canvas.width * logical[1] / logical[0]) : Math.round(cssH * dpr);
+    const W = logical ? logical[0] : cssW, H = logical ? logical[1] : cssH;
+    const k = logical ? canvas.width / logical[0] : dpr;
+    const ctx = canvas.getContext('2d');
+    const cq = phone.clientWidth / 100;
+    let stop = false, done = false;
+    const t0 = performance.now();
+    const paint = p => { ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, W, H); draw(ctx, W, H, p, cq); };
+    function frame(now) {
+      if (stop) return;
+      const p = STILL ? 1 : Math.min(1, (now - t0) / dur);
+      paint(p);
+      if (p < 1) requestAnimationFrame(frame); else done = true;
+    }
+    requestAnimationFrame(frame);
+    cleanupFns.push(() => { stop = true; });
+    redrawFns.push(() => { if (done && !stop) paint(1); });
+  }
+
+  function animateNumber(el, target, fmt, duration) {
+    if (!el) return;
+    if (STILL) { el.textContent = fmt(target); return; }
+    const t0 = performance.now();
+    let stop = false;
+    cleanupFns.push(() => { stop = true; });
+    (function tick(now) {
+      if (stop) return;
+      const p = Math.min(1, ((now || t0) - t0) / duration);
+      el.textContent = fmt(target * easeOut(p, 4));
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  // ── Derived data used by several cards ─────────────────────────────
+  const T = DATA.totals;
+  const AGENTS = DATA.agents || [];
+  const ROLES = DATA.model_roles || [];
+  const PROJS = DATA.projects || [];
+  const LF = DATA.longest_focus || {};
+  const TOP_AGENT = AGENTS[0] || { id: 'claude-code', name: 'Claude Code', short: 'Claude', share: 1 };
+  // Share of all tool calls that were shell commands, weighted like extract.py's archetype score.
+  const SHELL_SHARE = (() => {
+    const w = ROLES.reduce((s, m) => s + (m.share || 0), 0);
+    return w > 0 ? ROLES.reduce((s, m) => s + ((m.dna || {}).shell || 0) * (m.share || 0), 0) / w : 0;
+  })();
+  // Title + line for every archetype, built from this page's data. Used when the JSON carries no
+  // line of its own, and by the ?arch=<key> preview override (the JSON itself is never touched).
+  const ARCH_CATALOG = {
+    conductor: ['The Conductor', `${T.peak_parallel_sessions} active sessions in one 10-min window, ${T.leverage}× your own clock — you direct a fleet, not a single chat.`],
+    polyglot: ['The Polyglot', `${AGENTS.length} agent${AGENTS.length === 1 ? '' : 's'} in rotation, each on its own beat. Right model, right job, every time.`],
+    night_shift: ['The Night Shift', `Peak flow at ${DATA.peak_hour_label || hourLabel(DATA.peak_hour || 0)} with ${fmtPct(DATA.night_share || 0)} of your hours after midnight.`],
+    marathoner: ['The Marathoner', `${T.longest_focus_hours} hours in a single sitting. Once you're in flow, nobody stops the clock.`],
+    terminal_whisperer: ['The Terminal Whisperer', `Shell commands first, questions later — ${TOP_AGENT.name} and your CLI barely took a breath.`],
+    relentless_shipper: ['The Relentless Shipper', `${T.longest_streak_days} straight days on the board. Momentum wasn't a phase; it was the default.`],
+  };
+  const ARCH = (() => {
+    const base = DATA.archetype || { key: 'conductor', scores: {} };
+    const req = (Q.get('arch') || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+    const scores = base.scores || {};
+    if (ARCH_CATALOG[req] && req !== base.key) return { ...base, key: req, title: ARCH_CATALOG[req][0], line: ARCH_CATALOG[req][1], scores };
+    const own = ARCH_CATALOG[base.key] || ARCH_CATALOG.conductor;
+    return { ...base, title: base.title || own[0], line: base.line || own[1], scores };
+  })();
+  const LF_WITHOUT_TOP = (LF.agents || []).length > 0 && !(LF.agents || []).includes(TOP_AGENT.id);
+  const CACHE_PCT = Math.round((T.cache_read_share || 0) * 1000) / 10;
+  const RANGE = `${fmtDate(DATA.date_range.start)} – ${fmtDate(DATA.date_range.end)}`;
+  const agentLegend = (list, extra) => (list || AGENTS).map(a =>
+    `<span class="k"><i style="background:${a.color}"></i>${esc(a.short)}${extra ? ' <b>' + extra(a) + '</b>' : ''}</span>`).join('');
+
+  // ── 01 · Dot-matrix year, every lit dot coloured by agent share ────
+  const FONT_5X7 = {
+    '0': ['01110','10011','10101','10101','11001','10001','01110'],
+    '1': ['00100','01100','00100','00100','00100','00100','01110'],
+    '2': ['01110','10001','00001','00110','01000','10000','11111'],
+    '3': ['11110','00001','00001','01110','00001','00001','11110'],
+    '4': ['00010','00110','01010','10010','11111','00010','00010'],
+    '5': ['11111','10000','11110','00001','00001','10001','01110'],
+    '6': ['01110','10000','11110','10001','10001','10001','01110'],
+    '7': ['11111','00001','00010','00100','01000','01000','01000'],
+    '8': ['01110','10001','10001','01110','10001','10001','01110'],
+    '9': ['01110','10001','10001','01111','00001','00001','01110'],
+  };
+  const YEAR_DOTS = (() => {
+    const chars = String(DATA.year).split('');
+    const dots = [];
+    chars.forEach((ch, ci) => {
+      const grid = FONT_5X7[ch] || FONT_5X7['0'];
+      for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) dots.push({ col: ci * 6 + c, row: r, on: grid[r][c] === '1' });
+    });
+    const lit = dots.filter(d => d.on).sort((a, b) => a.col - b.col || a.row - b.row);
+    const counts = apportion(AGENTS.map(a => a.share), lit.length);
+    let k = 0;
+    AGENTS.forEach((a, ai) => { for (let n = 0; n < counts[ai]; n++) lit[k++].color = a.color; });
+    return { dots, cols: chars.length * 6 - 1, lit: lit.length, counts };
+  })();
+
+  function drawDotYear(ctx, W, H, p) {
+    const { dots, cols } = YEAR_DOTS;
+    const step = Math.min(W / cols, H / 7);
+    const ox = (W - cols * step) / 2 + step / 2, oy = (H - 7 * step) / 2 + step / 2;
+    const elapsed = p * 1700;
+    for (const d of dots) {
+      const x = ox + d.col * step, y = oy + d.row * step;
+      ctx.beginPath();
+      if (!d.on) {
+        ctx.arc(x, y, step * 0.06, 0, Math.PI * 2);
+        ctx.fillStyle = rgba(PAPER, 0.16);
+        ctx.fill();
+        continue;
+      }
+      const q = clamp01((elapsed - d.col * 34 - d.row * 16) / 420);
+      const r = step * 0.37 * (q < 1 ? easeOut(q, 3) * (1 + 0.14 * Math.sin(q * Math.PI)) : 1);
+      if (r <= 0.2) { ctx.arc(x, y, step * 0.06, 0, Math.PI * 2); ctx.fillStyle = rgba(PAPER, 0.16); ctx.fill(); continue; }
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = q > 0.55 ? (d.color || PAPER) : PAPER;
+      ctx.fill();
+    }
+  }
+
+  // ── 02 · The real peak 10-minute window, one lane per live session ─
+  function drawGantt(ctx, W, H, p, cq) {
+    const pw = DATA.peak_parallel_window || {};
+    const lanes = pw.lanes || [];
+    if (!lanes.length) return;
+    const padT = 0.6 * cq, padB = 4.6 * cq;
+    const uh = H - padT - padB, rowH = uh / lanes.length;
+    const bh = Math.max(2, Math.min(1.5 * cq, rowH * 0.46));
+    const e = easeOut(p, 2.2);
+
+    for (let i = 0; i <= 10; i++) {
+      const gx = Math.round((i / 10) * (W - 1)) + 0.5;
+      ctx.strokeStyle = rgba(PAPER, i % 5 === 0 ? 0.26 : 0.09);
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, H - padB + (i % 5 === 0 ? 1.2 * cq : 0.5 * cq)); ctx.stroke();
+    }
+    lanes.forEach((ln, idx) => {
+      const cy = padT + idx * rowH + rowH / 2;
+      if (ln.s >= e) return;
+      const x0 = ln.s * W, x1 = Math.min(ln.e, e) * W;
+      ctx.fillStyle = AGENT_COLORS[ln.agent] || CLAY;
+      ctx.beginPath(); ctx.roundRect(x0, cy - bh / 2, Math.max(bh * 0.6, x1 - x0), bh, bh * 0.22); ctx.fill();
+    });
+    if (p < 1) {
+      ctx.strokeStyle = rgba(PAPER, 0.7); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(e * W, padT); ctx.lineTo(e * W, H - padB); ctx.stroke();
+    }
+    const t0 = new Date(pw.start).getTime();
+    const lab = m => new Date(t0 + m * 60000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    setText(ctx, `500 ${1.9 * cq}px "JetBrains Mono", monospace`, rgba(PAPER, 0.56), 'left', 'bottom');
+    ctx.fillText(lab(0), 0, H);
+    ctx.textAlign = 'center'; ctx.fillText(lab(5), W / 2, H);
+    ctx.textAlign = 'right'; ctx.fillText(lab(10), W, H);
+  }
+
+  // ── 03 · Daily agent-hours on a true calendar axis ─────────────────
+  function drawShiftChart(ctx, W, H, p, cq) {
+    const stack = DATA.daily_stack || [];
+    if (!stack.length) return;
+    const shift = DATA.shift_day;
+    const d0 = parseDay(DATA.date_range.start), d1 = parseDay(DATA.date_range.end);
+    const nDays = Math.round((d1 - d0) / 86400000) + 1;
+    const dayIdx = iso => Math.round((parseDay(iso) - d0) / 86400000);
+    const padT = 7.4 * cq, padB = 4.4 * cq;
+    const base = H - padB, uh = base - padT;
+    const sum = row => AGENTS.reduce((s, a) => s + (row[a.id] || 0), 0);
+    const maxDay = Math.max(1, ...stack.map(sum));
+    const step = W / nDays, barW = Math.max(2, step * 0.74);
+    const e = easeOut(p, 2.4);
+
+    // Horizontal guides at round hour values
+    const rough = maxDay / 3, pow = Math.pow(10, Math.floor(Math.log10(rough)));
+    const gStep = [1, 2, 2.5, 5, 10].map(m => m * pow).find(v => v >= rough) || rough;
+    setText(ctx, `500 ${1.8 * cq}px "JetBrains Mono", monospace`, rgba(INK, 0.46), 'right', 'bottom');
+    for (let g = gStep; g <= maxDay; g += gStep) {
+      const y = Math.round(base - (g / maxDay) * uh) + 0.5;
+      ctx.strokeStyle = rgba(INK, 0.1); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      ctx.fillText(Math.round(g) + 'h', W, y - 0.5 * cq);
+    }
+
+    stack.forEach(row => {
+      const i = dayIdx(row.date);
+      const local = clamp01((e * nDays - i) / 5);
+      if (local <= 0) return;
+      const x = i * step + (step - barW) / 2;
+      let y = base;
+      AGENTS.forEach(a => {
+        const v = row[a.id] || 0;
+        if (v <= 0) return;
+        const bh = Math.max(1, (v / maxDay) * uh * easeOut(local, 3));
+        ctx.fillStyle = a.color;
+        ctx.fillRect(x, y - bh, barW, bh + 0.4);
+        y -= bh;
+      });
+    });
+
+    ctx.fillStyle = INK; ctx.fillRect(0, Math.round(base), W, 1);
+
+    // Month ticks + end labels
+    setText(ctx, `500 ${1.8 * cq}px "JetBrains Mono", monospace`, rgba(INK, 0.56), 'left', 'top');
+    ctx.fillText(fmtDate(DATA.date_range.start).toUpperCase(), 0, base + 1.5 * cq);
+    ctx.textAlign = 'right';
+    ctx.fillText(fmtDate(DATA.date_range.end).toUpperCase(), W, base + 1.5 * cq);
+    for (let i = 1; i < nDays - 1; i++) {
+      const dt = new Date(d0); dt.setDate(d0.getDate() + i);
+      if (dt.getDate() !== 1) continue;
+      const x = i * step;
+      ctx.fillStyle = INK; ctx.fillRect(Math.round(x), base, 1, 1 * cq);
+      if (x > 14 * cq && x < W - 14 * cq) {
+        setText(ctx, `500 ${1.8 * cq}px "JetBrains Mono", monospace`, rgba(INK, 0.56), 'center', 'top');
+        ctx.fillText(dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase(), x, base + 1.5 * cq);
+      }
+    }
+
+    // Annotation: first day a different agent led
+    if (shift) {
+      const i = dayIdx(shift.date);
+      if (p >= 1 || e * nDays > i + 2) {
+        const row = stack.find(r => r.date === shift.date);
+        const sx = i * step + step / 2;
+        const top = base - ((row ? sum(row) : 0) / maxDay) * uh;
+        const col = AGENT_COLORS[shift.agent] || INK;
+        ctx.strokeStyle = INK; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(Math.round(sx) + 0.5, 3.6 * cq); ctx.lineTo(Math.round(sx) + 0.5, top - 0.8 * cq); ctx.stroke();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(sx + 0.5, top - 0.8 * cq, 0.75 * cq, 0, Math.PI * 2); ctx.fill();
+        const l1 = `${fmtDate(shift.date)} — ${AGENT_SHORT[shift.agent] || shift.agent} leads a day for the first time`;
+        setText(ctx, `italic 400 ${3.1 * cq}px Newsreader, Georgia, serif`, INK, 'left', 'top');
+        const tw = ctx.measureText(l1).width;
+        const lx = Math.max(0, Math.min(W - tw, sx - tw * 0.42));
+        ctx.fillText(l1, lx, 0);
+      }
+    }
+  }
+
+  // ── 05 · Calendar: colour = lead agent, depth = your hours ─────────
+  const HOUR_STEPS = [[2, 0.3], [6, 0.52], [12, 0.76], [Infinity, 1]];
+  const hourAlpha = h => h <= 0 ? 0 : HOUR_STEPS.find(s => h < s[0])[1];
+
+  function drawCalendar(ctx, W, H, p, cq) {
+    const daily = DATA.daily || {}, dAgent = DATA.daily_agent || {};
+    const keys = Object.keys(daily).sort();
+    if (!keys.length) return;
+    const firstIso = keys[0], lastIso = keys[keys.length - 1];
+    const start = parseDay(firstIso); start.setDate(start.getDate() - start.getDay());
+    const end = parseDay(lastIso); end.setDate(end.getDate() + (6 - end.getDay()));
+    const weeks = Math.round((end - start) / 86400000 + 1) / 7;
+    const cal = weeks <= 10;                       // short spans read better as a wall calendar
+    const cols = cal ? 7 : weeks, rows = cal ? weeks : 7;
+    const gutter = cal ? 8.4 * cq : 4 * cq, head = 4.2 * cq, tail = 1.2 * cq;
+    const cell = Math.min((W - gutter) / cols, (H - head - tail) / rows);
+    const gap = Math.max(2, cell * (cal ? 0.1 : 0.16)), sq = cell - gap;
+    const ox = gutter + (W - gutter - cols * cell + gap) / 2, oy = head;
+    const sStart = T.streak_start, sEnd = T.streak_end;
+    const busiest = DATA.busiest_day || {};
+    const elapsed = p * 1900;
+
+    const cells = [];
+    for (let w = 0; w < weeks; w++) for (let d = 0; d < 7; d++) {
+      const cur = new Date(start); cur.setDate(start.getDate() + w * 7 + d);
+      const iso = isoDay(cur);
+      const hrs = daily[iso] || 0;
+      cells.push({
+        w, d, cur, iso, hrs, inRange: iso >= firstIso && iso <= lastIso,
+        x: ox + (cal ? d : w) * cell, y: oy + (cal ? w : d) * cell,
+        streak: !!(sStart && sEnd && iso >= sStart && iso <= sEnd && hrs > 0), agent: dAgent[iso],
+      });
+    }
+
+    // Column / row heads
+    setText(ctx, `600 ${1.8 * cq}px Inter, sans-serif`, rgba(INK, 0.5), 'center', 'alphabetic', 0.2 * cq);
+    const dows = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    if (cal) dows.forEach((l, i) => ctx.fillText(l, ox + i * cell + sq / 2, head - 1.7 * cq));
+    else { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; [1, 3, 5].forEach(i => ctx.fillText(dows[i], 0, oy + i * cell + sq / 2)); }
+    let lastM = -1;
+    cells.forEach(c => {
+      if (!c.inRange || c.cur.getMonth() === lastM) return;
+      if (!cal && c.d !== 0 && lastM !== -1) return;
+      lastM = c.cur.getMonth();
+      const m = c.cur.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+      setText(ctx, `600 ${1.8 * cq}px Inter, sans-serif`, INK, 'left', cal ? 'middle' : 'alphabetic', 0.26 * cq);
+      if (cal) ctx.fillText(m, 0, c.y + sq / 2); else ctx.fillText(m, c.x, head - 1.7 * cq);
+    });
+
+    // Day cells, appearing in date order (paced to fit even a full 365-day year)
+    const nInRange = cells.filter(c => c.inRange).length || 1;
+    const stepMs = Math.min(15, 1100 / nInRange);
+    let order = 0;
+    cells.forEach(c => {
+      if (!c.inRange) return;
+      const q = p >= 1 ? 1 : clamp01((elapsed - order++ * stepMs) / 300);
+      if (q <= 0) return;
+      const s = sq * (0.6 + 0.4 * easeOut(q, 3)), o = (sq - s) / 2;
+      ctx.globalAlpha = q;
+      if (c.hrs > 0) {
+        const a = hourAlpha(c.hrs);
+        ctx.fillStyle = mix(PAPER, AGENT_COLORS[c.agent] || CLAY, a);
+        ctx.fillRect(c.x + o, c.y + o, s, s);
+        if (cal) {
+          setText(ctx, `500 ${Math.min(1.9 * cq, sq * 0.24)}px "JetBrains Mono", monospace`, a >= 0.76 ? rgba(PAPER, 0.92) : rgba(INK, 0.62), 'left', 'top');
+          ctx.fillText(String(c.cur.getDate()), c.x + sq * 0.11, c.y + sq * 0.11);
+        }
+      } else {
+        ctx.strokeStyle = rgba(INK, 0.16); ctx.lineWidth = 1;
+        ctx.strokeRect(c.x + o + 0.5, c.y + o + 0.5, s - 1, s - 1);
+        if (cal) {
+          setText(ctx, `500 ${Math.min(1.9 * cq, sq * 0.24)}px "JetBrains Mono", monospace`, rgba(INK, 0.3), 'left', 'top');
+          ctx.fillText(String(c.cur.getDate()), c.x + sq * 0.11, c.y + sq * 0.11);
+        }
+      }
+      ctx.globalAlpha = 1;
+    });
+
+    // Signature: an ink rule under every streak day, drawn day by day
+    const sc = cells.filter(c => c.streak);
+    const lit = Math.ceil(sc.length * clamp01((elapsed - 700) / 1100));
+    const th = Math.max(1.6, gap * 0.42);
+    ctx.fillStyle = INK;
+    for (let i = 0; i < lit; i++) {
+      const c = sc[i], nx = sc[i + 1];
+      const joined = nx && i + 1 < lit && (cal ? nx.w === c.w : (nx.d === c.d + 1 && nx.w === c.w));
+      if (cal) ctx.fillRect(c.x, c.y + sq + (gap - th) / 2, sq + (joined ? gap : 0), th);
+      else ctx.fillRect(c.x + sq + (gap - th) / 2, c.y, th, sq + (joined ? gap : 0));
+    }
+
+    // Busiest day
+    const bc = cells.find(c => c.iso === busiest.date);
+    if (bc && elapsed > 1200) {
+      const r = sq * 0.13;
+      ctx.fillStyle = PAPER; ctx.beginPath(); ctx.arc(bc.x + sq / 2, bc.y + sq * 0.56, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, r * 0.3);
+      ctx.beginPath(); ctx.arc(bc.x + sq / 2, bc.y + sq * 0.56, r, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
+  // ── 06 · 24-hour dial: agents stacked outward, your own hours inward ─
+  const HOUR_AGENTS = (DATA.hour_agents && DATA.hour_agents.length === 24)
+    ? DATA.hour_agents
+    : (DATA.hours || []).map((h, i) => (h > 0 && DATA.hour_agent ? { [DATA.hour_agent[i]]: h } : {}));
+  const HOUR_AGENT_TOTAL = HOUR_AGENTS.map(o => Object.values(o).reduce((s, v) => s + v, 0));
+  const HOUR_YOU = DATA.hours || new Array(24).fill(0);
+
+  function buildClockSVG() {
+    const TAU = Math.PI * 2;
+    const pt = (r, a) => [(Math.sin(a) * r).toFixed(2), (-Math.cos(a) * r).toFixed(2)];
+    const sector = (r0, r1, a0, a1) => {
+      const [x0, y0] = pt(r0, a0), [x1, y1] = pt(r1, a0), [x2, y2] = pt(r1, a1), [x3, y3] = pt(r0, a1);
+      return `M${x0} ${y0}L${x1} ${y1}A${r1.toFixed(2)} ${r1.toFixed(2)} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r0.toFixed(2)} ${r0.toFixed(2)} 0 0 0 ${x0} ${y0}Z`;
+    };
+    const maxA = Math.max(0.1, ...HOUR_AGENT_TOTAL), maxY = Math.max(0.1, ...HOUR_YOU);
+    const R_OUT = 61, L_OUT = 60, R_IN = 55, L_IN = 30, PADA = TAU / 24 * 0.11;
+    const peaks = new Set((DATA.dual_peaks || []).map(q => q.hour));
+    const aPeak = HOUR_AGENT_TOTAL.indexOf(Math.max(...HOUR_AGENT_TOTAL));
+
+    let g = '';
+    for (let h = 0; h < 24; h++) {
+      const a0 = (h / 24) * TAU + PADA, a1 = ((h + 1) / 24) * TAU - PADA;
+      let segs = '', r = R_OUT;
+      AGENTS.forEach(a => {
+        const v = (HOUR_AGENTS[h] || {})[a.id] || 0;
+        if (v <= 0) return;
+        const len = Math.max(0.5, (v / maxA) * L_OUT);
+        segs += `<path d="${sector(r, r + len, a0, a1)}" fill="${a.color}"/>`;
+        r += len + 0.45;
+      });
+      const yl = (HOUR_YOU[h] / maxY) * L_IN;
+      if (yl > 0.2) segs += `<path d="${sector(R_IN - Math.max(0.6, yl), R_IN, a0, a1)}" fill="${PAPER}" opacity="${peaks.has(h) ? 1 : 0.62}"/>`;
+      if (h === aPeak) {
+        const [lx, ly] = pt(r + 3.2, (h + 0.5) / 24 * TAU);
+        segs += `<circle cx="${lx}" cy="${ly}" r="1.5" fill="none" stroke="${PAPER}" stroke-width=".7"/>`;
+      }
+      g += `<g class="clock-hour" style="--d:${120 + h * 34}ms">${segs}</g>`;
+    }
+
+    let ticks = '';
+    for (let h = 0; h < 24; h++) {
+      const a = (h / 24) * TAU, major = h % 3 === 0;
+      const [x0, y0] = pt(R_IN + 1.2, a), [x1, y1] = pt(R_OUT - 1.2, a);
+      ticks += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${PAPER}" stroke-opacity="${major ? 0.7 : 0.25}" stroke-width=".5"/>`;
+      if (major) {
+        const [tx, ty] = pt(133, a);
+        const lbl = h === 0 ? '12A' : h === 12 ? '12P' : (h % 12) + (h < 12 ? 'A' : 'P');
+        ticks += `<text x="${tx}" y="${(+ty + 2.4).toFixed(2)}" text-anchor="middle" fill="${PAPER}" fill-opacity="${h % 6 === 0 ? 0.8 : 0.42}" font-family="JetBrains Mono, monospace" font-size="6.6" font-weight="500">${lbl}</text>`;
+      }
+    }
+
+    return `<svg class="clock-svg" viewBox="-140 -140 280 280" role="img" aria-label="24-hour rhythm, stacked by agent">
+      ${ticks}${g}
+      <text y="-1.5" text-anchor="middle" fill="${PAPER}" font-family="Inter, sans-serif" font-size="5.6" font-weight="600" letter-spacing="1.3">YOU</text>
+      <text y="7.5" text-anchor="middle" fill="${PAPER}" fill-opacity=".56" font-family="JetBrains Mono, monospace" font-size="5.4" font-weight="500">${fmtHr(T.hours_together)}</text>
+    </svg>`;
+  }
+
+  // ── 08 · Every real prompt of the longest sitting, on its true timestamp ─
+  function drawPromptTicks(ctx, W, H, p, cq) {
+    const ticks = LF.prompt_ticks || [];
+    if (!ticks.length) return;
+    const padB = 4 * cq, top = 0.4 * cq, base = H - padB;
+    const e = easeOut(p, 2.2);
+    const t0 = new Date(LF.start).getTime(), t1 = new Date(LF.end).getTime();
+
+    // Hour gridlines at real clock hours
+    const hr = new Date(t0); hr.setMinutes(0, 0, 0);
+    const lab = rgba(PAPER, 0.6);
+    setText(ctx, `500 ${1.8 * cq}px "JetBrains Mono", monospace`, lab, 'center', 'bottom');
+    for (let t = hr.getTime() + 3600000; t < t1; t += 3600000) {
+      const x = ((t - t0) / (t1 - t0)) * W;
+      ctx.fillStyle = rgba(PAPER, 0.16); ctx.fillRect(Math.round(x), top, 1, base - top + 0.9 * cq);
+      ctx.fillStyle = lab;
+      if (x > 13 * cq && x < W - 13 * cq) ctx.fillText(hourLabel(new Date(t).getHours()), x, H);
+    }
+    ctx.fillStyle = lab;
+    ctx.textAlign = 'left'; ctx.fillText(fmtTime(LF.start), 0, H);
+    ctx.textAlign = 'right'; ctx.fillText(fmtTime(LF.end), W, H);
+    ctx.fillStyle = rgba(PAPER, 0.5); ctx.fillRect(0, Math.round(base), W, 1);
+
+    const tw = Math.max(1.2, 0.32 * cq);
+    ticks.forEach(tk => {
+      if (tk.t > e) return;
+      const x = tk.t * (W - tw);
+      const grow = p >= 1 ? 1 : easeOut(clamp01((e - tk.t) * 9), 3);
+      const h = (base - top) * grow;
+      ctx.fillStyle = AGENT_COLORS[tk.agent] || PAPER;
+      ctx.fillRect(x, base - h, tw, h);
+    });
+  }
+
+  // ── 09 / 10 · The collectible print ────────────────────────────────
+  // One renderer draws the card front (09) and every poster size (10), so they always match.
+  const CARD_BG = '#F1EADB', DISC = '#161412';
+  const GRAIN_TILE = makeGrainTile(256, 34, 7);
+
+  function crSpline(P, n) {
+    const out = [], m = P.length - 1;
+    for (let i = 0; i < m; i++) {
+      const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(m, i + 2)];
+      for (let k = 0; k < n; k++) {
+        const t = k / n, t2 = t * t, t3 = t2 * t;
+        out.push([0, 1].map(c => 0.5 * ((2 * p1[c]) + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3)));
+      }
+    }
+    out.push(P[m].slice());
+    return out;
+  }
+
+  // Emblem geometry in a 1000 × 900 design space: a baton trailing one ribbon whose
+  // stripes are the agents, each stripe as wide as that agent's share of the hours.
+  const RIBBON = (() => {
+    const CTRL = [[250, 724], [424, 612], [628, 440], [786, 332], [812, 236], [756, 142], [648, 104], [542, 142], [490, 248], [524, 380], [640, 520], [796, 626], [960, 650], [1140, 628]];
+    const pts = crSpline(CTRL, 44), n = pts.length;
+    const cum = [0];
+    for (let i = 1; i < n; i++) cum[i] = cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const src = AGENTS.slice(0, 5).map(a => ({ color: a.color, f: Math.max(a.share, 0.024) }));
+    if (!src.length) src.push({ color: CLAY, f: 1 });
+    const fsum = src.reduce((s, b) => s + b.f, 0);
+    const edges = [-0.5];
+    src.forEach(b => edges.push(edges[edges.length - 1] + b.f / fsum));
+    const W0 = 158;
+    const rows = pts.map((pt, i) => {
+      const t = cum[i] / cum[n - 1];
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+      const tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
+      const nx = -ty / l, ny = tx / l;
+      const twist = Math.cos(Math.PI * smooth(0.79, 0.9, t));          // the tail turns over once before it leaves the frame
+      const w = W0 * Math.pow(smooth(0, 0.14, t), 0.9) * (0.95 + 0.05 * Math.sin(t * 9)) * twist;
+      return { t, w, edge: edges.map(c => [pt[0] + nx * w * c, pt[1] + ny * w * c]) };
+    });
+    // Sections: split wherever the ribbon flips over, and once where it starts to pass over itself.
+    const cuts = [];
+    let facing = false, crossed = false;
+    for (let i = 1; i < n; i++) {
+      const back = rows[i].w < 0;
+      if (back !== facing) { cuts.push(i); facing = back; }
+      if (!crossed && rows[i].t >= 0.47) { cuts.push(i); crossed = true; }
+    }
+    const marks = [0, ...Array.from(new Set(cuts)).sort((x, y) => x - y), n - 1];
+    const sections = [];
+    for (let k = 0; k < marks.length - 1; k++) sections.push([marks[k], marks[k + 1]]);
+    const iUnder = rows.findIndex(r => r.t >= 0.47);
+    const iOver = rows.findIndex(r => r.t >= 0.6), iOverEnd = rows.findIndex(r => r.t >= 0.77);
+    const dl = Math.hypot(CTRL[1][0] - CTRL[0][0], CTRL[1][1] - CTRL[0][1]);
+    return { rows, sections, bands: src, n, iUnder, iOver, iOverEnd, tip: CTRL[0], dir: [(CTRL[1][0] - CTRL[0][0]) / dl, (CTRL[1][1] - CTRL[0][1]) / dl] };
+  })();
+
+  function drawEmblem(ctx, bx, by, bw, bh, p, capH) {
+    const bespoke = EMBLEMS[ARCH.key];
+    if (bespoke) {
+      // Fit the artwork's own box [top, bottom], keeping whatever sits under the caption (from capTop) clear of it.
+      const [top, bottom, capTop] = bespoke.box, ch = capH || 0;
+      const kb = Math.min(bw / 1000 * 1.1, bh / (bottom - top), (bh - ch) / (bottom - capTop));
+      const lift = Math.min(top * kb, capTop * kb - ch);
+      ctx.save();
+      ctx.translate(bx + (bw - 1000 * kb) / 2, by - lift + (bh - (bottom * kb - lift)) * 0.8);
+      ctx.scale(kb, kb);
+      bespoke.draw(ctx, p);
+      ctx.restore();
+      return;
+    }
+    const k = Math.min(bw / 1000 * 1.1, bh / 900);
+    ctx.save();
+    ctx.translate(bx + (bw - 1000 * k) / 2, by + (bh - 900 * k) * 0.8);
+    ctx.scale(k, k);
+    const circle = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2); };
+
+    // Eclipse: an ink disc over a clay one, printed slightly out of register
+    const dp = easeOut(clamp01(p / 0.3), 3);
+    ctx.fillStyle = CLAY; circle(574, 456, 288 * dp); ctx.fill();
+    ctx.fillStyle = DISC; circle(590, 440, 288 * dp); ctx.fill();
+
+    // Ribbon, unrolling from the baton tip
+    const { rows, sections, bands, n, iUnder, iOver, iOverEnd } = RIBBON;
+    const last = bands.length;
+    const rp = clamp01((p - 0.1) / 0.78);
+    const iMax = Math.round((rp < 0.5 ? 2 * rp * rp : 1 - Math.pow(-2 * rp + 2, 2) / 2) * (n - 1));
+    const outline = (a, e) => {
+      ctx.beginPath();
+      for (let i = a; i <= e; i++) { const q = rows[i].edge[0]; i === a ? ctx.moveTo(q[0], q[1]) : ctx.lineTo(q[0], q[1]); }
+      for (let i = e; i >= a; i--) { const q = rows[i].edge[last]; ctx.lineTo(q[0], q[1]); }
+      ctx.closePath();
+    };
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    sections.forEach(([a, b]) => {
+      if (a >= iMax) return;
+      const e = Math.min(b, iMax);
+      const back = rows[Math.min(a + 1, n - 1)].w < 0;
+      const a0 = Math.max(0, a - 2);                                     // overlap so sections never show a seam
+
+      // Flat printed shadow where the ribbon passes over itself
+      if (a === iUnder && e > iOver) {
+        ctx.save();
+        outline(0, iUnder); ctx.clip();
+        ctx.translate(10, 13);
+        outline(iOver, Math.min(e, iOverEnd));
+        ctx.fillStyle = rgba(DISC, 0.34); ctx.fill();
+        ctx.restore();
+      }
+      for (let j = 0; j < last; j++) {
+        ctx.beginPath();
+        for (let i = a0; i <= e; i++) { const q = rows[i].edge[j]; i === a0 ? ctx.moveTo(q[0], q[1]) : ctx.lineTo(q[0], q[1]); }
+        for (let i = e; i >= a0; i--) { const q = rows[i].edge[last]; ctx.lineTo(q[0], q[1]); }
+        ctx.closePath();
+        ctx.fillStyle = back ? mix(bands[j].color, DISC, 0.14) : bands[j].color;   // woven: same stripes on the reverse
+        ctx.fill();
+      }
+      ctx.strokeStyle = DISC; ctx.lineWidth = 2.6;
+      [0, last].forEach(j => {
+        ctx.beginPath();
+        for (let i = a; i <= e; i++) { const q = rows[i].edge[j]; i === a ? ctx.moveTo(q[0], q[1]) : ctx.lineTo(q[0], q[1]); }
+        ctx.stroke();
+      });
+    });
+
+    // Baton
+    const bp = easeOut(clamp01(p / 0.22), 3);
+    if (bp > 0) {
+      const [tx, ty] = RIBBON.tip, [dx, dy] = RIBBON.dir, nx = -dy, ny = dx;
+      const L = 232 * bp, hx = tx - dx * L, hy = ty - dy * L, ex = tx + dx * 22, ey = ty + dy * 22;
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.moveTo(hx + nx * 5.4, hy + ny * 5.4); ctx.lineTo(ex + nx * 1.2, ey + ny * 1.2);
+      ctx.lineTo(ex - nx * 1.2, ey - ny * 1.2); ctx.lineTo(hx - nx * 5.4, hy - ny * 5.4);
+      ctx.closePath(); ctx.fill();
+      // Pear-shaped cork grip
+      ctx.save();
+      ctx.translate(hx, hy); ctx.rotate(Math.atan2(dy, dx)); ctx.scale(bp, bp);
+      ctx.beginPath();
+      ctx.moveTo(8, -5.4);
+      ctx.bezierCurveTo(-8, -7, -22, -17, -40, -15);
+      ctx.bezierCurveTo(-58, -13, -62, 13, -40, 15);
+      ctx.bezierCurveTo(-22, 17, -8, 7, 8, 5.4);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // Leverage seal
+    const sp = easeOut(clamp01((p - 0.86) / 0.14), 3);
+    if (sp > 0) {
+      ctx.save();
+      ctx.translate(806, 812); ctx.rotate(-0.16); ctx.scale(0.7 + 0.3 * sp, 0.7 + 0.3 * sp);
+      ctx.globalAlpha = sp;
+      ctx.fillStyle = CARD_BG; circle(0, 0, 84); ctx.fill();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.6; circle(0, 0, 84); ctx.stroke();
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 48; i++) {
+        const a = (i / 48) * Math.PI * 2, r0 = 73, r1 = i % 4 === 0 ? 65 : 69;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.stroke();
+      }
+      const lev = `${T.leverage}×`;
+      setText(ctx, `500 60px Newsreader, Georgia, serif`, INK, 'center', 'alphabetic', -2);
+      const lw = ctx.measureText(lev).width;
+      if (lw > 108) ctx.font = `500 ${60 * 108 / lw}px Newsreader, Georgia, serif`;
+      ctx.fillText(lev, -1, 20);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // ── Emblems 2–6 ────────────────────────────────────────────────────
+  // One print per archetype, pulled from the same plates as the Conductor: paper, an ink disc,
+  // clay printed off-register, and the agents' own inks. Same 1000 × 900 design space, p = 0→1.
+  const TAU = Math.PI * 2;
+  const emCircle = (ctx, x, y, r) => { ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, TAU); };
+  const easeIO = x => { x = clamp01(x); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+  function emGround(ctx, cx, cy, r, p) {
+    const dp = easeOut(clamp01(p / 0.3), 3);
+    ctx.fillStyle = CLAY; emCircle(ctx, cx - 16, cy + 16, r * dp); ctx.fill();
+    ctx.fillStyle = DISC; emCircle(ctx, cx, cy, r * dp); ctx.fill();
+  }
+  // [{color, v}] → stripes as cumulative fractions [a, b) of the full width; a floor keeps the smallest visible.
+  function emBands(items) {
+    const src = items.filter(b => b.v > 0).slice(0, 5);
+    if (!src.length) src.push({ color: CLAY, v: 1 });
+    const tot = src.reduce((s, b) => s + b.v, 0);
+    const fl = src.map(b => Math.max(b.v / tot, 0.024)), fs = fl.reduce((s, v) => s + v, 0);
+    let acc = 0;
+    return src.map((b, i) => { const a = acc; acc += fl[i] / fs; return { color: b.color, a, b: i === src.length - 1 ? 1 : acc }; });
+  }
+  const SHARE_BANDS = emBands(AGENTS.map(a => ({ color: a.color, v: a.share })));
+
+  // The stamped medallion: one figure, one word, and a rim cut for the archetype.
+  function emSeal(ctx, x, y, rot, p, text, label, style, count) {
+    const sp = easeOut(clamp01((p - 0.86) / 0.14), 3);
+    if (sp <= 0) return;
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(rot); ctx.scale(0.7 + 0.3 * sp, 0.7 + 0.3 * sp);
+    ctx.globalAlpha = sp;
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+    const body = () => { if (style === 'key') { ctx.beginPath(); ctx.roundRect(-80, -80, 160, 160, 28); } else emCircle(ctx, 0, 0, 84); };
+    const ray = (a, r0, r1) => { ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.stroke(); };
+    ctx.fillStyle = INK;
+    if (style === 'stopwatch') {                       // crown and lap button
+      ctx.fillRect(-5, -97, 10, 15); ctx.beginPath(); ctx.roundRect(-13, -108, 26, 13, 3); ctx.fill();
+      ctx.save(); ctx.rotate(0.68); ctx.beginPath(); ctx.roundRect(-8, -99, 16, 17, 3); ctx.fill(); ctx.restore();
+    }
+    ctx.fillStyle = CARD_BG; body(); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.6; body(); ctx.stroke();
+    ctx.lineWidth = 1.6; ctx.fillStyle = INK;
+    if (style === 'rope') {                            // a twisted cord
+      for (let i = 0; i < 40; i++) {
+        const a = (i / 40) * TAU;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a) * 66, Math.sin(a) * 66); ctx.lineTo(Math.cos(a + 0.13) * 74, Math.sin(a + 0.13) * 74); ctx.stroke();
+      }
+      ctx.lineWidth = 1.1; emCircle(ctx, 0, 0, 62); ctx.stroke();
+    } else if (style === 'night') {                    // 24 hours; the ones after midnight are stars
+      for (let h = 0; h < 24; h++) {
+        const a = -Math.PI / 2 + (h / 24) * TAU;
+        if (NIGHT_HOURS.includes(h)) { emCircle(ctx, Math.cos(a) * 70, Math.sin(a) * 70, 3.3); ctx.fill(); }
+        else ray(a, 73, h % 6 === 0 ? 64 : 68);
+      }
+    } else if (style === 'stopwatch') {
+      for (let i = 0; i < 60; i++) ray((i / 60) * TAU, 74, i % 5 === 0 ? 65 : 70);
+    } else if (style === 'key') {
+      ctx.beginPath(); ctx.roundRect(-70, -70, 140, 140, 19); ctx.stroke();
+    } else if (style === 'beads') {                    // one bead per day, up to a full ring
+      const nb = Math.max(1, Math.min(44, count || 1));
+      for (let i = 0; i < nb; i++) { const a = -Math.PI / 2 + (i / nb) * TAU; emCircle(ctx, Math.cos(a) * 70, Math.sin(a) * 70, 2.5); ctx.fill(); }
+    }
+    const big = label ? 56 : 60, maxW = 104;
+    setText(ctx, `500 ${big}px Newsreader, Georgia, serif`, INK, 'center', 'alphabetic', -1.5);
+    const tw = ctx.measureText(text).width;
+    if (tw > maxW) ctx.font = `500 ${big * maxW / tw}px Newsreader, Georgia, serif`;
+    ctx.fillText(text, -1, label ? 9 : 20);
+    if (label) {
+      setText(ctx, '600 13.5px Inter, sans-serif', INK, 'center', 'alphabetic', 2.4);
+      ctx.fillText(label, 1.2, 35);
+    }
+    ctx.restore();
+  }
+
+  // ── Polyglot: a loom. Every strand carries every agent, striped by share, woven over and under.
+  function emblemPolyglot(ctx, p) {
+    const cx = 520, cy = 458;
+    emGround(ctx, cx, cy, 288, p);
+    const bands = SHARE_BANDS;
+    const N = Math.max(3, Math.min(5, AGENTS.length));
+    const P = 384 / N, Wd = P * 0.77, gap = (P - Wd) / 2;
+    const off = i => (i - (N - 1) / 2) * P;
+    // Tails: warp strands (even k) run upper-left → lower-right, weft strands (odd k) lower-left → upper-right.
+    const core = (N - 1) / 2 * P + Wd / 2;
+    const TAIL_A = [[58, 84, 48, 66, 54], [150, 104, 172, 118, 140]], TAIL_B = [[132, 88, 150, 96, 120], [70, 152, 96, 182, 120]];
+    const from = k => -(core + TAIL_A[k % 2][(k >> 1) % 5]), to = k => core + TAIL_B[k % 2][(k >> 1) % 5];
+    const rp = clamp01((p - 0.08) / 0.78);
+    const grow = k => easeIO((rp - (k / (2 * N - 1)) * 0.56) / 0.44);
+    const reach = k => from(k) + (to(k) - from(k)) * grow(k);
+    const strip = (yc, xa, xb, notchA, notchB, ends) => {
+      const t = yc - Wd / 2, b = yc + Wd / 2, d = Wd * 0.3;
+      const path = () => {
+        ctx.beginPath(); ctx.moveTo(xa, t); ctx.lineTo(xb, t);
+        if (notchB) ctx.lineTo(xb - d, yc);
+        ctx.lineTo(xb, b); ctx.lineTo(xa, b);
+        if (notchA) ctx.lineTo(xa + d, yc);
+        ctx.closePath();
+      };
+      ctx.save(); path(); ctx.clip();
+      bands.forEach(bd => { ctx.fillStyle = bd.color; ctx.fillRect(xa - 1, t + bd.a * Wd, xb - xa + 2, (1 - bd.a) * Wd + 1); });
+      ctx.restore();
+      ctx.strokeStyle = DISC; ctx.lineWidth = 2.6;
+      if (ends) { path(); ctx.stroke(); }
+      else [t, b].forEach(yy => { ctx.beginPath(); ctx.moveTo(xa, yy); ctx.lineTo(xb, yy); ctx.stroke(); });
+    };
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(-Math.PI / 4);
+    ctx.lineJoin = 'miter'; ctx.lineCap = 'butt';
+    const inWarp = fn => { ctx.save(); ctx.rotate(Math.PI / 2); fn(); ctx.restore(); };     // x runs along the warp
+    inWarp(() => { for (let j = 0; j < N; j++) { const k = 2 * j, r = reach(k); if (r > from(k)) strip(-off(j), from(k), r, true, grow(k) >= 1, true); } });
+    for (let i = 0; i < N; i++) { const k = 2 * i + 1, r = reach(k); if (r > from(k)) strip(off(i), from(k), r, true, grow(k) >= 1, true); }
+    // Flat printed shadow where a weft strand lies over the warp
+    ctx.fillStyle = rgba(DISC, 0.34);
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      if ((i + j) % 2) continue;
+      const u0 = off(j) - Wd / 2, u1 = Math.min(off(j) + Wd / 2, reach(2 * i + 1));
+      const v0 = off(i) + Wd / 2, v1 = Math.min(v0 + gap, reach(2 * j));
+      if (u1 > u0 && v1 > v0) ctx.fillRect(u0, v0, u1 - u0, v1 - v0);
+    }
+    // …and the warp comes back over the weft at every other crossing
+    inWarp(() => {
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        if ((i + j) % 2 === 0) continue;
+        const va = off(i) - Wd / 2 - gap, vb = Math.min(off(i) + Wd / 2 + gap, reach(2 * j));
+        if (vb > va) strip(-off(j), va, vb, false, false, false);
+      }
+    });
+    ctx.restore();
+    emSeal(ctx, 814, 808, -0.16, p, String(AGENTS.length || 1), AGENTS.length === 1 ? 'AGENT' : 'AGENTS', 'rope');
+  }
+
+  // ── Night Shift: an eclipse dial. The crescent is banded by who was running after midnight.
+  const NIGHT_HOURS = [0, 1, 2, 3, 4];                                       // extract.py: night_share = hours 0–4
+  const NIGHT_BY_AGENT = (() => {
+    const tot = {};
+    NIGHT_HOURS.forEach(h => Object.entries(HOUR_AGENTS[h] || {}).forEach(([id, v]) => { tot[id] = (tot[id] || 0) + v; }));
+    return AGENTS.map(a => ({ color: a.color, v: tot[a.id] || 0 })).sort((x, y) => y.v - x.v);
+  })();
+  const NIGHT_HAS_DATA = NIGHT_BY_AGENT.some(b => b.v > 0);
+  const NIGHT_BANDS = NIGHT_HAS_DATA ? emBands(NIGHT_BY_AGENT) : SHARE_BANDS;
+  const NIGHT_PEAK = NIGHT_HOURS.reduce((best, h) => ((DATA.hours || [])[h] || 0) > ((DATA.hours || [])[best] || 0) ? h : best, NIGHT_HOURS[0]);
+
+  function emblemNight(ctx, p) {
+    const cx = 520, cy = 448, R = 300;
+    emGround(ctx, cx, cy, R, p);
+    const totals = Array.from({ length: 24 }, (_, h) => Object.values(HOUR_AGENTS[h] || {}).reduce((s, v) => s + v, 0));
+    const maxTot = Math.max(1e-6, ...totals);
+    const dp = clamp01((p - 0.14) / 0.6);
+    const pol = (a, r) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+    ctx.lineCap = 'butt';
+    // 24-hour dial, midnight at the top: agent runtime per hour. Only the night hours are inked in colour.
+    for (let h = 0; h < 24; h++) {
+      const ap = clamp01(dp * 26 - h);
+      if (ap <= 0) break;
+      const a0 = -Math.PI / 2 + (h / 24) * TAU, a1 = a0 + TAU / 24, night = NIGHT_HOURS.includes(h), pad = 0.014;
+      ctx.strokeStyle = rgba(PAPER, night || h === 5 ? 0.95 : 0.4); ctx.lineWidth = h % 6 === 0 ? 3 : 1.8;
+      const q0 = pol(a0, h % 6 === 0 ? 268 : 276), q1 = pol(a0, 288);
+      ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.stroke();
+      if (totals[h] <= 0) continue;
+      const len = 48 * (totals[h] / maxTot) * easeOut(ap, 3);
+      const segs = night ? AGENTS.map(a => [a.color, (HOUR_AGENTS[h] || {})[a.id] || 0]) : [[mix(DISC, PAPER, 0.16), totals[h]]];
+      let r = 260;
+      segs.forEach(([col, v]) => {
+        if (v <= 0) return;
+        const dr = len * v / totals[h];
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(cx, cy, r, a0 + pad, a1 - pad); ctx.arc(cx, cy, Math.max(1, r - dr), a1 - pad, a0 + pad, true); ctx.closePath(); ctx.fill();
+        r -= dr;
+      });
+    }
+    // The lit rim over the night hours
+    const na = clamp01(dp * 26 / NIGHT_HOURS.length);
+    if (na > 0) {
+      ctx.strokeStyle = PAPER; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.arc(cx, cy, 293.5, -Math.PI / 2, -Math.PI / 2 + (NIGHT_HOURS.length / 24) * TAU * na); ctx.stroke();
+    }
+    [0, 6, 12, 18].forEach(h => {
+      const al = clamp01(dp * 26 - h);
+      if (al <= 0) return;
+      const q = pol(-Math.PI / 2 + (h / 24) * TAU, R + 33);
+      setText(ctx, '500 17px "JetBrains Mono", monospace', rgba(INK, 0.62 * al), 'center', 'middle', 1);
+      ctx.fillText(String(h).padStart(2, '0'), q[0] + 0.5, q[1] + 1);
+    });
+
+    // Crescent: the shadow slides off and the bands wax into view
+    const wp = easeIO((p - 0.22) / 0.58);
+    const m1 = [cx - 16, cy + 14], R1 = 174, DX = 64, DY = -47;
+    if (wp > 0) {
+      const R2 = R1 + 3 - (R1 + 3 - 150) * wp, ox = DX * wp, oy = DY * wp;
+      ctx.save();
+      emCircle(ctx, m1[0], m1[1], R1); ctx.clip();
+      NIGHT_BANDS.forEach(b => { ctx.fillStyle = b.color; emCircle(ctx, m1[0] + ox * b.a, m1[1] + oy * b.a, R1 + (R2 - R1) * b.a); ctx.fill(); });
+      ctx.restore();
+      ctx.fillStyle = DISC; emCircle(ctx, m1[0] + ox, m1[1] + oy, R2); ctx.fill();
+      ctx.strokeStyle = rgba(PAPER, 0.24 * wp); ctx.lineWidth = 1.5; emCircle(ctx, m1[0], m1[1], R1 - 0.75); ctx.stroke();   // earthshine
+    }
+    // A five-star constellation on the dark side: one star per night hour, sized by your own hours in it
+    const sp = clamp01((p - 0.6) / 0.28);
+    if (sp > 0) {
+      const C2 = [m1[0] + DX, m1[1] + DY], hrs = DATA.hours || [], maxH = Math.max(1e-6, ...hrs, 0);
+      const pts = [[-50, -64], [10, -30], [-20, 22], [48, 38], [20, 92]].map(([x, y]) => [C2[0] + x, C2[1] + y]);
+      ctx.strokeStyle = rgba(PAPER, 0.42); ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      pts.forEach((q, i) => {
+        const a = clamp01(sp * 5 - i + 1);
+        if (i === 0) ctx.moveTo(q[0], q[1]);
+        else if (a > 0) { const o = pts[i - 1]; ctx.lineTo(o[0] + (q[0] - o[0]) * a, o[1] + (q[1] - o[1]) * a); }
+      });
+      ctx.stroke();
+      ctx.fillStyle = PAPER;
+      pts.forEach((q, i) => {
+        const a = easeOut(clamp01(sp * 5 - i), 3);
+        if (a <= 0) return;
+        const r = (6 + 13 * Math.sqrt((hrs[NIGHT_HOURS[i]] || 0) / maxH)) * a;
+        ctx.beginPath();
+        for (let s = 0; s < 8; s++) { const an = s * Math.PI / 4 - Math.PI / 2, rr = s % 2 ? r * 0.3 : r; ctx.lineTo(q[0] + Math.cos(an) * rr, q[1] + Math.sin(an) * rr); }
+        ctx.closePath(); ctx.fill();
+      });
+    }
+    emSeal(ctx, 820, 806, -0.16, p, fmtPct(DATA.night_share || 0), 'NIGHT', 'night');
+  }
+
+  // ── Marathoner: one unbroken ribbon in a figure of eight, inside a bezel that times the longest sitting.
+  const INF = (() => {
+    const a = 196, b = 104, n = 260, extra = 4, t0 = Math.PI / 2 - 0.25;
+    const rows = [];
+    for (let i = 0; i < n + extra; i++) {
+      const t = t0 + (i / (n - 1)) * TAU;
+      const tx = -a * Math.sin(t), ty = 2 * b * Math.cos(2 * t), l = Math.hypot(tx, ty) || 1;
+      rows.push({ x: a * Math.cos(t), y: b * Math.sin(2 * t), nx: -ty / l, ny: tx / l });
+    }
+    const idx = d => Math.round((d / TAU) * (n - 1));
+    return { rows, last: n - 1 + extra, W: 78, iOver: idx(0.5), iU0: idx(Math.PI + 0.25 - 0.42), iU1: idx(Math.PI + 0.25 + 0.42) };
+  })();
+
+  function emblemMarathoner(ctx, p) {
+    const cx = 520, cy = 452, R = 276;
+    emGround(ctx, cx, cy, R, p);
+    // Bezel: one lap = the sitting. Ink ticks are whole hours, coloured ticks are your prompts.
+    const hrs = Number(LF.hours || T.longest_focus_hours) || 0, ticks = LF.prompt_ticks || [];
+    const SW = TAU * 0.93, A0 = -Math.PI / 2 + (TAU - SW) / 2;
+    const bp = easeIO((p - 0.1) / 0.72);
+    const pol = (a, r) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+    const radial = (a, r0, r1) => { const q0 = pol(a, r0), q1 = pol(a, r1); ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.stroke(); };
+    const label = (a, str) => {
+      const q = pol(a, R + 73);
+      setText(ctx, '500 16px "JetBrains Mono", monospace', rgba(INK, 0.62), 'center', 'middle', 0.5);
+      ctx.fillText(str, q[0], q[1] + 1);
+    };
+    ctx.lineCap = 'butt';
+    if (bp > 0) {
+      ctx.strokeStyle = rgba(INK, 0.24); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, R + 37, A0, A0 + SW * bp); ctx.stroke();
+      ctx.lineWidth = 3;
+      ticks.forEach(tk => { if (tk.t > bp) return; ctx.strokeStyle = AGENT_COLORS[tk.agent] || CLAY; radial(A0 + tk.t * SW, R + 26, R + 48); });
+      ctx.strokeStyle = INK; ctx.lineWidth = 3.2;
+      const whole = Math.floor(hrs), every = whole > 16 ? Math.ceil(whole / 12) : 1;
+      for (let h = 0; h <= whole && hrs > 0; h++) {
+        const f = h / hrs;
+        if (f > bp) break;
+        radial(A0 + f * SW, R + 22, R + 56);
+        if (h % every === 0 && (1 - f) * SW * (R + 73) > 62) label(A0 + f * SW, h + 'h');
+      }
+      if (bp >= 1) {
+        radial(A0 + SW, R + 22, R + 56);
+        if (hrs > 0) label(A0 + SW, fmtHr(hrs));
+      }
+    }
+    // The ribbon
+    const { rows, last, W, iOver, iU0, iU1 } = INF, bands = SHARE_BANDS;
+    const iMax = Math.round(easeIO((p - 0.12) / 0.74) * last);
+    if (iMax > 0) {
+      ctx.save();
+      ctx.translate(cx, cy); ctx.rotate(-0.24);
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      const pt = (i, f) => { const r = rows[i], o = (f - 0.5) * W; return [r.x + r.nx * o, r.y + r.ny * o]; };
+      const span = (i0, i1, fa, fb) => {
+        ctx.beginPath();
+        for (let i = i0; i <= i1; i++) { const q = pt(i, fa); i === i0 ? ctx.moveTo(q[0], q[1]) : ctx.lineTo(q[0], q[1]); }
+        for (let i = i1; i >= i0; i--) { const q = pt(i, fb); ctx.lineTo(q[0], q[1]); }
+        ctx.closePath();
+      };
+      const paint = (i0, i1) => {
+        bands.forEach(bd => { span(i0, i1, bd.a, 1); ctx.fillStyle = bd.color; ctx.fill(); });
+        ctx.strokeStyle = DISC; ctx.lineWidth = 2.6;
+        [0, 1].forEach(f => {
+          ctx.beginPath();
+          for (let i = i0; i <= i1; i++) { const q = pt(i, f); i === i0 ? ctx.moveTo(q[0], q[1]) : ctx.lineTo(q[0], q[1]); }
+          ctx.stroke();
+        });
+      };
+      paint(0, iMax);
+      if (iMax > iU0) {                                                    // the opening stretch crosses over the return
+        ctx.save();
+        span(iU0, Math.min(iMax, iU1), 0, 1); ctx.clip();
+        ctx.translate(7, 15);
+        span(0, iOver, 0, 1); ctx.fillStyle = rgba(DISC, 0.34); ctx.fill();
+        ctx.restore();
+        paint(0, iOver);
+      }
+      ctx.restore();
+    }
+    emSeal(ctx, 826, 812, -0.16, p, fmtHr(hrs), 'SITTING', 'stopwatch');
+  }
+
+  // ── Terminal Whisperer: a prompt chevron striped by tool calls, feeding a punched tape.
+  const TOOL_BY_AGENT = AGENTS.map(a => ({ color: a.color, v: a.tool_calls || 0 })).sort((x, y) => y.v - x.v);
+  const TOOL_HAS_DATA = TOOL_BY_AGENT.some(b => b.v > 0);
+  const TOOL_BANDS = TOOL_HAS_DATA ? emBands(TOOL_BY_AGENT) : SHARE_BANDS;
+  const TAPE_TEXT = `$ ${T.tool_calls || 0} tool calls / ${Math.round(SHELL_SHARE * 100)}% shell / agent wrapped ${DATA.year} / `;
+
+  function emblemTerminal(ctx, p) {
+    const cx = 500, cy = 446;
+    emGround(ctx, cx, cy, 288, p);
+    // Chevron geometry: two mitred arms meeting on the axis
+    const A = [318, 262], tipX = 560, W = 118;
+    const L = Math.hypot(tipX - A[0], cy - A[1]), ux = (tipX - A[0]) / L, uy = (cy - A[1]) / L, nx = -uy, ny = ux;
+    const edge = f => { const o = (f - 0.5) * W; return [[A[0] + nx * o, A[1] + ny * o], [tipX - o / uy, cy]]; };
+    const chevron = (fa, fb) => {
+      const [a1, m1] = edge(fa), [a2, m2] = edge(fb);
+      ctx.beginPath();
+      ctx.moveTo(a1[0], a1[1]); ctx.lineTo(m1[0], m1[1]); ctx.lineTo(a1[0], 2 * cy - a1[1]);
+      ctx.lineTo(a2[0], 2 * cy - a2[1]); ctx.lineTo(m2[0], m2[1]); ctx.lineTo(a2[0], a2[1]);
+      ctx.closePath();
+    };
+    const q = easeIO((p - 0.1) / 0.56);
+
+    // Tape: 8-bit ASCII, least significant bit at the top, sprocket holes between bits 2 and 3
+    const tp = easeIO((p - 0.42) / 0.5);                    // the tape only feeds once the point is inked
+    if (tp > 0) {
+      const TW = 104, xa = 572, xb = 1420, xe = xa + (xb - xa) * tp;
+      const yAt = x => cy + 26 * Math.sin((x - 690) / 88) * smooth(690, 880, x);
+      const pts = [];
+      let len = 0;
+      for (let x = xa; ; x += 5) {
+        const xx = Math.min(x, xe), y = yAt(xx), dy = (yAt(xx + 1) - yAt(xx - 1)) / 2, l = Math.hypot(1, dy);
+        if (pts.length) len += Math.hypot(xx - pts[pts.length - 1].x, y - pts[pts.length - 1].y);
+        pts.push({ x: xx, y, nx: -dy / l, ny: 1 / l, s: len });
+        if (xx >= xe) break;
+      }
+      const outline = () => {
+        ctx.beginPath();
+        pts.forEach((t, i) => { const x = t.x - t.nx * TW / 2, y = t.y - t.ny * TW / 2; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        for (let i = pts.length - 1; i >= 0; i--) { const t = pts[i]; ctx.lineTo(t.x + t.nx * TW / 2, t.y + t.ny * TW / 2); }
+        ctx.closePath();
+      };
+      ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+      ctx.fillStyle = '#E7D9BC'; outline(); ctx.fill();
+      ctx.strokeStyle = DISC; ctx.lineWidth = 2.6; outline(); ctx.stroke();
+      ctx.fillStyle = DISC;
+      const pitch = 15.5;
+      let k = 0;
+      for (let c = 0, s = 12; s < len - 6; c++, s += pitch) {
+        while (k < pts.length - 2 && pts[k + 1].s < s) k++;
+        const t0 = pts[k], t1 = pts[k + 1], f = (s - t0.s) / Math.max(1e-6, t1.s - t0.s);
+        const x = t0.x + (t1.x - t0.x) * f, y = t0.y + (t1.y - t0.y) * f;
+        const code = TAPE_TEXT.charCodeAt(c % TAPE_TEXT.length) & 255;
+        for (let r = 0; r < 9; r++) {
+          const o = (r - 4) * 10.4, feed = r === 3, bit = r < 3 ? r : r - 1;
+          if (!feed && !((code >> bit) & 1)) continue;
+          emCircle(ctx, x + t0.nx * o, y + t0.ny * o, feed ? 2 : 3.7); ctx.fill();
+        }
+      }
+      // The chevron's flat shadow on the tape
+      const sh = clamp01((q - 0.86) / 0.14);
+      if (sh > 0) {
+        ctx.save(); outline(); ctx.clip();
+        ctx.translate(10, 13); chevron(0, 1); ctx.fillStyle = rgba(DISC, 0.34 * sh); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Chevron, drawn like a pen stroke: down the top arm, round the point, back along the bottom
+    const paint = () => TOOL_BANDS.forEach(bd => { chevron(bd.a, 1); ctx.fillStyle = bd.color; ctx.fill(); });
+    const halfPlane = (ox, oy, dx, dy, s) => {
+      const px = -dy, py = dx;
+      ctx.beginPath();
+      ctx.moveTo(ox - dx * 900 + px * 900, oy - dy * 900 + py * 900); ctx.lineTo(ox + dx * s + px * 900, oy + dy * s + py * 900);
+      ctx.lineTo(ox + dx * s - px * 900, oy + dy * s - py * 900); ctx.lineTo(ox - dx * 900 - px * 900, oy - dy * 900 - py * 900);
+      ctx.closePath(); ctx.clip();
+    };
+    if (q >= 1) paint();
+    else if (q > 0) {
+      const reachLen = L + W * 2;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 0, 1000, cy + 0.6); ctx.clip();
+      halfPlane(A[0], A[1], ux, uy, -W + reachLen * Math.min(1, q * 2));
+      paint(); ctx.restore();
+      if (q > 0.5) {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, cy - 0.6, 1000, 900); ctx.clip();
+        halfPlane(tipX + W / 2 / uy, cy, -ux, uy, reachLen * (q * 2 - 1));
+        paint(); ctx.restore();
+      }
+    }
+    // Cursor
+    const cp = clamp01((p - 0.7) / 0.28);
+    if (cp > 0 && (cp >= 0.94 || (cp * 3) % 1 < 0.62)) { ctx.fillStyle = CARD_BG; ctx.fillRect(590, 604, 96, 26); }
+    emSeal(ctx, 806, 690, -0.1, p, `${Math.round(SHELL_SHARE * 100)}%`, 'SHELL', 'key');
+  }
+
+  // ── Relentless Shipper: one step per day of the streak, climbing with the hours you put in.
+  const STREAK = (() => {
+    let days = [];
+    if (T.streak_start && T.streak_end) {
+      const d = parseDay(T.streak_start), end = parseDay(T.streak_end);
+      for (let g = 0; d <= end && g < 800; g++, d.setDate(d.getDate() + 1)) {
+        const iso = isoDay(d);
+        days.push({ h: (DATA.daily || {})[iso] || 0, agent: (DATA.daily_agent || {})[iso] || TOP_AGENT.id });
+      }
+    }
+    if (!days.length) days = Array.from({ length: Math.max(1, Math.min(800, T.longest_streak_days || 1)) }, () => ({ h: 1, agent: TOP_AGENT.id }));
+    const per = Math.ceil(days.length / 40);                                // long streaks fold into equal steps
+    const cols = [];
+    for (let i = 0; i < days.length; i += per) {
+      const chunk = days.slice(i, i + per), lead = {};
+      chunk.forEach(d => { lead[d.agent] = (lead[d.agent] || 0) + d.h + 1e-6; });
+      const agent = Object.keys(lead).sort((x, y) => lead[y] - lead[x])[0];
+      cols.push({ h: chunk.reduce((s, d) => s + d.h, 0), color: AGENT_COLORS[agent] || CLAY });
+    }
+    return { cols, per, total: cols.reduce((s, c) => s + c.h, 0) || 1 };
+  })();
+
+  function emblemShipper(ctx, p) {
+    const cx = 492, cy = 424;
+    emGround(ctx, cx, cy, 288, p);
+    const { cols, total } = STREAK, n = cols.length;
+    const X0 = 132, X1 = 872, base = 720, H0 = 34, H1 = 548, cw = (X1 - X0) / n;
+    const rp = clamp01((p - 0.1) / 0.74);
+    ctx.lineJoin = 'miter'; ctx.lineCap = 'butt';
+    let cum = 0, top = base;
+    cols.forEach((c, i) => {
+      const before = cum; cum += c.h;
+      const g = easeOut(clamp01((rp * 1.36 - i / n) / 0.36), 3);
+      if (g <= 0) return;
+      const x = X0 + i * cw;
+      const body = (H0 + (before / total) * (H1 - H0)) * g, full = (H0 + (cum / total) * (H1 - H0)) * g;
+      ctx.fillStyle = mix(c.color, DISC, 0.2); ctx.fillRect(x, base - body, cw, body);            // what you had
+      ctx.fillStyle = c.color; ctx.fillRect(x, base - full, cw, full - body);                     // what that day added
+      ctx.strokeStyle = DISC; ctx.lineWidth = 2.2; ctx.strokeRect(x, base - full, cw, full);
+      top = base - full;
+    });
+    const gp = easeOut(clamp01(rp / 0.3), 3);
+    ctx.fillStyle = INK; ctx.fillRect(X0 - 40, base - 1.3, (X1 - X0 + 80) * gp, 2.6);             // the ground line
+    if (rp > 0.2) {
+      const al = clamp01((rp - 0.2) / 0.2);
+      setText(ctx, '500 16px "JetBrains Mono", monospace', rgba(INK, 0.62 * al), 'left', 'alphabetic', 1);
+      if (T.streak_start) ctx.fillText(fmtDate(T.streak_start).toUpperCase(), X0, base + 27);
+      ctx.textAlign = 'right';
+      if (T.streak_end) ctx.fillText(fmtDate(T.streak_end).toUpperCase(), X1 + 1, base + 27);
+    }
+    const fp = easeOut(clamp01((p - 0.8) / 0.12), 3);
+    if (fp > 0) {                                                           // a pennant on the last step
+      const fx = X1 - cw / 2;
+      ctx.fillStyle = INK;
+      ctx.fillRect(fx - 1.5, top - 64 * fp, 3, 64 * fp);
+      ctx.beginPath(); ctx.moveTo(fx, top - 64 * fp); ctx.lineTo(fx + 40 * fp, top - 64 * fp + 13); ctx.lineTo(fx, top - 64 * fp + 26); ctx.closePath(); ctx.fill();
+    }
+    emSeal(ctx, 396, 322, -0.14, p, `${T.longest_streak_days || n}d`, 'STREAK', 'beads', T.longest_streak_days || n);
+  }
+
+  // box = [top, bottom, capTop] in design units: the artwork's vertical extent, and the highest
+  // point of anything that sits below the top-left caption.
+  const EMBLEMS = {
+    polyglot: { draw: emblemPolyglot, box: [146, 896, 146] },
+    night_shift: { draw: emblemNight, box: [102, 894, 102] },
+    marathoner: { draw: emblemMarathoner, box: [98, 900, 98] },
+    terminal_whisperer: { draw: emblemTerminal, box: [156, 782, 156] },
+    relentless_shipper: { draw: emblemShipper, box: [104, 754, 134] },
+  };
+
+  function fitSize(ctx, text, fontAt, maxW, maxSize, spacingEm) {
+    ctx.font = fontAt(200);
+    try { ctx.letterSpacing = (200 * (spacingEm || 0)) + 'px'; } catch (_) {}
+    const w = ctx.measureText(text).width || 1;
+    return Math.min(maxSize, 200 * maxW / w);
+  }
+  function wrapLines(ctx, text, maxW) {
+    const words = String(text).split(/\s+/), lines = [];
+    let cur = '';
+    words.forEach(w => {
+      const next = cur ? cur + ' ' + w : w;
+      if (cur && ctx.measureText(next).width > maxW) { lines.push(cur); cur = w; } else cur = next;
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  const archProof = () => ARCH.key === 'conductor'
+    ? `${T.peak_parallel_sessions} sessions at once — ${T.leverage}× your own clock.`
+    : `${fmtH(T.hours_together)}h of your time — ${T.leverage}× in agent hours.`;
+  // The other five carry their own proof line and their own key to the artwork.
+  const ARCH_PROOF = {
+    polyglot: () => `${AGENTS.length} agents on one loom — ${TOP_AGENT.short} leads with ${fmtPct(TOP_AGENT.share)}.`,
+    night_shift: () => `${fmtPct(DATA.night_share || 0)} of your hours after midnight — ${hourLabel(NIGHT_PEAK)} burned brightest.`,
+    marathoner: () => `${fmtHr(LF.hours || T.longest_focus_hours)} without getting up${LF.prompts ? ` — ${fmtInt(LF.prompts)} prompts deep` : ''}.`,
+    terminal_whisperer: () => `${fmtInt(T.tool_calls)} tool calls — ${Math.round(SHELL_SHARE * 100)}% straight to the shell.`,
+    relentless_shipper: () => `${T.longest_streak_days} days in a row — ${fmtDate(T.streak_start)} to ${fmtDate(T.streak_end)}, unbroken.`,
+  };
+  const proofLine = () => (ARCH_PROOF[ARCH.key] || archProof)();
+  const ARCH_CAPTION = {
+    polyglot: () => [`ONE WEAVE, ${AGENTS.length} AGENT${AGENTS.length === 1 ? '' : 'S'} ·`, 'STRIPE WIDTH = SHARE OF AGENT-HOURS'],
+    night_shift: () => [NIGHT_HAS_DATA ? 'CRESCENT BANDS = AGENT-HOURS' : 'CRESCENT BANDS = SHARE OF AGENT-HOURS', NIGHT_HAS_DATA ? 'AFTER MIDNIGHT · DIAL = 24 HOURS' : 'DIAL = 24 HOURS, MIDNIGHT ON TOP'],
+    marathoner: () => ['BEZEL = ONE SITTING, A TICK PER PROMPT ·', 'STRIPE WIDTH = SHARE OF AGENT-HOURS'],
+    terminal_whisperer: () => [TOOL_HAS_DATA ? 'STRIPE WIDTH = SHARE OF TOOL CALLS ·' : 'STRIPE WIDTH = SHARE OF AGENT-HOURS ·', 'TAPE = THE COUNT, PUNCHED IN ASCII'],
+    relentless_shipper: () => [`ONE STEP = ${STREAK.per > 1 ? STREAK.per + ' DAYS' : 'ONE DAY'}, RISING WITH YOUR HOURS ·`, "COLOUR = THAT DAY'S LEAD AGENT"],
+  };
+
+  function drawCollectible(ctx, W, H, opt) {
+    const kind = opt.kind, p = opt.progress == null ? 1 : opt.progress;
+    const S = Math.min(W, H), m = S * 0.058;
+    const x0 = m * 1.55, x1 = W - m * 1.55, cw = x1 - x0;
+    const small = S * 0.0196, track = small * 0.17;
+    const serif = 'Newsreader, Georgia, serif', sans = 'Inter, sans-serif', mono = '"JetBrains Mono", monospace';
+    const title = ARCH.title || 'The Conductor';
+    const hasThe = /^the\s+/i.test(title);
+    const main = hasThe ? title.replace(/^the\s+/i, '') : title;
+    // A long name stacks on two lines rather than shrinking to a whisper.
+    const setTitle = (maxW, maxSize) => {
+      const fontAt = s => `500 ${s}px ${serif}`;
+      const one = fitSize(ctx, main, fontAt, maxW, maxSize, -0.04), words = main.split(/\s+/);
+      if (one >= maxSize * 0.62 || words.length < 2) return { lines: [main], size: one };
+      let best = null;
+      for (let i = 1; i < words.length; i++) {
+        const pair = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+        const size = Math.min(...pair.map(t => fitSize(ctx, t, fontAt, maxW, maxSize * 0.76, -0.04)));
+        if (!best || size > best.size) best = { lines: pair, size };
+      }
+      return best.size > one * 1.15 ? best : { lines: [main], size: one };
+    };
+    const descend = (lines, size) => /[gjpqy]/.test(lines[lines.length - 1]) ? size * 0.13 : 0;   // keep the proof line clear of descenders
+    const fine = (str, x, y, align, color, weight) => {
+      setText(ctx, `${weight || 600} ${small}px ${sans}`, color || INK, align || 'left', 'alphabetic', track);
+      ctx.fillText(str, align === 'right' ? x + track : x, y);
+    };
+    const legendRow = (x, y, maxW) => {
+      const items = AGENTS.slice(0, 5).map(a => ({ a, txt: `${a.short}  ${fmtPct(a.share)}` }));
+      let fs = small * 1.12, gap = small * 2.3;
+      const total = () => {
+        setText(ctx, `600 ${fs}px ${sans}`, INK, 'left', 'alphabetic', 0);
+        return items.reduce((w, it) => w + fs * 1.34 + ctx.measureText(it.txt).width, 0) + gap * (items.length - 1);
+      };
+      for (let tries = 0; tries < 8 && total() > maxW; tries++) { gap *= 0.8; if (tries > 2) fs *= 0.95; }
+      setText(ctx, `600 ${fs}px ${sans}`, INK, 'left', 'alphabetic', 0);
+      let lx = x;
+      items.forEach(({ a, txt }) => {
+        ctx.fillStyle = a.color; ctx.beginPath(); ctx.arc(lx + fs * 0.41, y - fs * 0.36, fs * 0.41, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = INK; ctx.fillText(txt, lx + fs * 1.34, y);
+        lx += fs * 1.34 + ctx.measureText(txt).width + gap;
+      });
+    };
+    const statCells = [
+      [fmtH(T.hours_together) + 'h', 'YOUR TIME'],
+      [fmtH(T.agent_hours) + 'h', 'AGENT TIME'],
+      [String(T.longest_streak_days), 'DAY STREAK'],
+    ];
+    const statsRow = (x, y, w, numMax) => {
+      ctx.fillStyle = INK; ctx.fillRect(x, y, w, Math.max(1.5, S * 0.0024));
+      const colW = w / statCells.length;
+      ctx.font = `400 200px ${serif}`;
+      try { ctx.letterSpacing = '-6px'; } catch (_) {}
+      const widest = Math.max(...statCells.map(c => ctx.measureText(c[0]).width));
+      const numSize = Math.min(numMax, 200 * (colW * 0.8) / widest);
+      statCells.forEach((c, i) => {
+        const cx = x + i * colW;
+        if (i) { ctx.fillStyle = rgba(INK, 0.22); ctx.fillRect(cx - colW * 0.09, y + small * 1.1, 1.2, numMax + small * 2.1); }
+        setText(ctx, `400 ${numSize}px ${serif}`, INK, 'left', 'alphabetic', -numSize * 0.03);
+        ctx.fillText(c[0], cx, y + small * 1.1 + numMax * 0.82);
+        fine(c[1], cx, y + small * 1.1 + numMax * 0.82 + small * 2.0, 'left', rgba(INK, 0.6));
+      });
+    };
+    const footLeft = `${RANGE.toUpperCase()} · ${fmtInt(T.sessions)} SESSIONS`;
+    const footRight = hideCost ? `${T.peak_parallel_sessions} SESSIONS AT PEAK` : `${fmtUsd(T.api_cost_usd)} API-PRICE EST.`;
+
+    ctx.save();
+    ctx.fillStyle = CARD_BG; ctx.fillRect(0, 0, W, H);
+
+    // Running head
+    const hy = m * 1.55 + small * 0.74;
+    fine('AGENT WRAPPED', x0, hy);
+    fine(`${DATA.year} · AGENTWRAPPED.PAGES.DEV`, x1, hy, 'right');
+    const artTop = hy + small * 1.5;
+    if (ARCH_CAPTION[ARCH.key]) {
+      ARCH_CAPTION[ARCH.key]().forEach((ln, i) => fine(ln, x0, artTop + small * 1.6 * (i + 1), 'left', rgba(INK, 0.6), 500));
+    } else {
+    fine('STRIPE WIDTH =', x0, artTop + small * 1.6, 'left', rgba(INK, 0.6), 500);
+    fine('SHARE OF AGENT-HOURS', x0, artTop + small * 3.2, 'left', rgba(INK, 0.6), 500);
+    }
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(m * 0.62, m * 0.62, W - m * 1.24, H - m * 1.24); ctx.clip();
+
+    if (kind !== 'wide') {
+      const stats = kind === 'story';
+      const footY = H - m * 1.55;
+      const legendY = footY - small * 2.7;
+      const ruleY = legendY - small * 2.2;
+      const numSize = S * 0.064;
+      const statsTop = stats ? ruleY - (numSize + small * 5.2) : ruleY;
+      const proofSize = S * 0.039;
+      const proofY = statsTop - S * (stats ? 0.05 : 0.036);
+      const { lines: tLines, size: mainSize } = setTitle(cw * 0.99, S * 0.215);
+      const titleBase = proofY - proofSize * 1.62 - descend(tLines, mainSize);
+      const lead = mainSize * 0.9, firstBase = titleBase - (tLines.length - 1) * lead;
+      const theSize = Math.max(S * 0.058, mainSize * 0.34);
+      const theBase = firstBase - mainSize * 0.76 - (tLines.length > 1 ? theSize * 0.14 : 0);
+      const titleTop = theBase + mainSize * 0.04 - (hasThe ? theSize * 0.98 : 0);
+
+      drawEmblem(ctx, x0, artTop, cw, titleTop - S * 0.01 - artTop, p, small * 3.9);
+
+      if (hasThe) {
+        setText(ctx, `italic 400 ${theSize}px ${serif}`, INK, 'left', 'alphabetic', -theSize * 0.01);
+        ctx.fillText(title.match(/^the/i)[0], x0 + mainSize * 0.012, theBase);
+      }
+      setText(ctx, `500 ${mainSize}px ${serif}`, INK, 'left', 'alphabetic', -mainSize * 0.04);
+      tLines.forEach((ln, i) => ctx.fillText(ln, x0 - mainSize * 0.035, firstBase + i * lead));
+      const proof = proofLine();
+      const pSize = Math.min(proofSize, fitSize(ctx, proof, s => `italic 400 ${s}px ${serif}`, cw, proofSize, -0.01));
+      setText(ctx, `italic 400 ${pSize}px ${serif}`, INK, 'left', 'alphabetic', -pSize * 0.01);
+      ctx.fillText(proof, x0, proofY);
+
+      if (stats) statsRow(x0, statsTop, cw, numSize);
+      ctx.fillStyle = stats ? rgba(INK, 0.22) : INK;
+      ctx.fillRect(x0, ruleY, cw, stats ? 1.2 : Math.max(1.5, S * 0.0024));
+      legendRow(x0, legendY, cw);
+      fine(footLeft, x0, footY, 'left', rgba(INK, 0.6), 500);
+      fine(footRight, x1, footY, 'right', rgba(INK, 0.6), 500);
+    } else {
+      const footY = H - m * 1.55;
+      const artW = Math.min(cw * 0.5, (footY - artTop) * 1.1);
+      drawEmblem(ctx, x0 - m * 0.3, artTop, artW, footY - artTop, p, small * 3.9);
+      const rx = x0 + artW + m * 0.7, rw = x1 - rx;
+      ctx.fillStyle = CARD_BG; ctx.fillRect(rx - m * 0.4, artTop, x1 - rx + m * 2, H);   // keep the ribbon out of the text column
+      ctx.fillStyle = rgba(INK, 0.22); ctx.fillRect(rx - m * 0.4, artTop + small, 1.2, footY - artTop - small);
+
+      const { lines: tLines, size: mainSize } = setTitle(rw * 0.99, S * 0.2);
+      const lead = mainSize * 0.9;
+      const theSize = Math.max(S * 0.056, mainSize * 0.34);
+      const firstBase = artTop + small * 1.4 + (hasThe ? theSize * 0.98 : 0) + mainSize * 0.72;
+      const titleBase = firstBase + (tLines.length - 1) * lead + descend(tLines, mainSize);
+      if (hasThe) {
+        setText(ctx, `italic 400 ${theSize}px ${serif}`, INK, 'left', 'alphabetic', -theSize * 0.01);
+        ctx.fillText(title.match(/^the/i)[0], rx + mainSize * 0.012, firstBase - mainSize * 0.76);
+      }
+      setText(ctx, `500 ${mainSize}px ${serif}`, INK, 'left', 'alphabetic', -mainSize * 0.04);
+      tLines.forEach((ln, i) => ctx.fillText(ln, rx - mainSize * 0.035, firstBase + i * lead));
+      const legendY = footY - small * 2.7, ruleY = legendY - small * 2.2;
+      const numSize = S * 0.066;
+      const proofSize = S * 0.04, proofTop = titleBase + proofSize * 1.7;
+      const proofRoom = Math.max(1, Math.min(4, Math.floor((ruleY - (numSize + small * 5.2) - small * 2.6 - proofTop) / (proofSize * 1.3)) + 1));
+      setText(ctx, `italic 400 ${proofSize}px ${serif}`, INK, 'left', 'alphabetic', -proofSize * 0.01);
+      let pLines = wrapLines(ctx, ARCH.line || proofLine(), rw);
+      if (pLines.length > proofRoom) pLines = wrapLines(ctx, proofLine(), rw);          // no room for the long line: use the short proof
+      pLines.slice(0, proofRoom).forEach((ln, i) => ctx.fillText(ln, rx, proofTop + i * proofSize * 1.3));
+
+      statsRow(rx, ruleY - (numSize + small * 5.2), rw, numSize);
+      ctx.fillStyle = rgba(INK, 0.22); ctx.fillRect(rx, ruleY, rw, 1.2);
+      legendRow(rx, legendY, rw);
+      fine(footLeft, rx, footY, 'left', rgba(INK, 0.6), 500);
+      fine(footRight, x1, footY, 'right', rgba(INK, 0.6), 500);
+    }
+    ctx.restore();
+
+    // Paper tooth + keyline
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = ctx.createPattern(GRAIN_TILE, 'repeat');
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.5, S * 0.0026);
+    ctx.strokeRect(m * 0.62, m * 0.62, W - m * 1.24, H - m * 1.24);
+    ctx.restore();
+  }
+
+  function drawStatsPoster(ctx, W, H, kind) {
+    const S = Math.min(W, H), pad = S * 0.075;
+    const x0 = pad, x1 = W - pad, cw = x1 - x0;
+    const small = S * 0.0196, track = small * 0.17;
+    const serif = 'Newsreader, Georgia, serif', sans = 'Inter, sans-serif', mono = '"JetBrains Mono", monospace';
+    const wide = kind === 'wide', tall = kind === 'story';
+    const fine = (str, x, y, align, color, weight) => {
+      setText(ctx, `${weight || 600} ${small}px ${sans}`, color || PAPER, align || 'left', 'alphabetic', track);
+      ctx.fillText(str, align === 'right' ? x + track : x, y);
+    };
+    ctx.save();
+    ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+
+    let y = pad + small;
+    fine('AGENT WRAPPED · AGENTWRAPPED.PAGES.DEV', x0, y);
+    fine(`${RANGE.toUpperCase()}, ${DATA.year}`, x1, y, 'right', rgba(PAPER, 0.56), 500);
+    y += small * 1.3;
+    ctx.fillStyle = PAPER; ctx.fillRect(x0, y, cw, Math.max(2, S * 0.003));
+
+    const lx = x0, lw = wide ? cw * 0.54 : cw;
+    const rx = wide ? x0 + cw * 0.6 : x0, rw = wide ? cw * 0.4 : cw;
+
+    // Title + line
+    const title = ARCH.title || '';
+    const the = (title.match(/^the\s+/i) || [''])[0];
+    const tSize = fitSize(ctx, title, s => `400 ${s}px ${serif}`, lw * 0.98, S * (tall ? 0.118 : 0.1), -0.03);
+    y += Math.max(tSize, S * 0.086) * 1.02;
+    setText(ctx, `italic 400 ${tSize}px ${serif}`, PAPER, 'left', 'alphabetic', -tSize * 0.02);
+    ctx.fillText(the, lx, y);
+    const theW = ctx.measureText(the).width;
+    setText(ctx, `400 ${tSize}px ${serif}`, PAPER, 'left', 'alphabetic', -tSize * 0.03);
+    ctx.fillText(title.slice(the.length), lx + theW, y);
+    const lSize = S * 0.031;
+    setText(ctx, `italic 400 ${lSize}px ${serif}`, rgba(PAPER, 0.72), 'left', 'alphabetic', 0);
+    const lines = wrapLines(ctx, ARCH.line || '', lw).slice(0, 3);
+    y += lSize * 1.75;
+    lines.forEach((ln, i) => ctx.fillText(ln, lx, y + i * lSize * 1.32));
+    y += (lines.length - 1) * lSize * 1.32 + S * (tall ? 0.062 : wide ? 0.062 : 0.045);
+
+    // Key figures
+    const cells = [
+      [fmtH(T.hours_together) + 'h', 'YOUR TIME', PAPER],
+      [fmtH(T.agent_hours) + 'h', 'AGENT TIME', PAPER],
+      [T.leverage + '×', 'LEVERAGE', CLAY],
+      [fmtCompact(T.tokens_total), tall ? `TOKENS · ${CACHE_PCT}% CACHE READS` : 'TOKENS', PAPER, tall ? '' : `${CACHE_PCT}% CACHE READS`],
+      [hideCost ? fmtInt(T.sessions) : fmtUsd(T.api_cost_usd), hideCost ? 'SESSIONS' : (tall ? 'API-PRICE ESTIMATE' : 'API-PRICE EST.'), PAPER],
+      [String(T.longest_streak_days), 'DAY STREAK', PAPER],
+    ];
+    const cols = tall ? 2 : 3, nSize = S * (tall ? 0.082 : 0.062), rowH = nSize + small * (wide ? 5.2 : 4.4);
+    cells.forEach((c, i) => {
+      const cx = lx + (i % cols) * (lw / cols), cy = y + Math.floor(i / cols) * rowH;
+      ctx.fillStyle = rgba(PAPER, 0.2); ctx.fillRect(cx, cy, lw / cols - (i % cols < cols - 1 ? S * 0.03 : 0), 1.2);
+      setText(ctx, `400 ${nSize}px ${serif}`, c[2], 'left', 'alphabetic', -nSize * 0.03);
+      ctx.fillText(c[0], cx, cy + small * 1.2 + nSize * 0.8);
+      fine(c[1], cx, cy + small * 1.2 + nSize * 0.8 + small * 1.9, 'left', rgba(PAPER, 0.56));
+      if (c[3]) fine(c[3], cx, cy + small * 1.2 + nSize * 0.8 + small * 3.4, 'left', rgba(PAPER, 0.4), 500);
+    });
+    const figBottom = y + Math.ceil(cells.length / cols) * rowH + (tall ? 0 : small * 1.5);
+
+    // Agent split
+    let ay = figBottom + S * (tall ? 0.03 : wide ? 0.03 : 0.012);
+    fine('AGENT HOURS', lx, ay, 'left', rgba(PAPER, 0.56));
+    ay += small * 1.2;
+    let bx = lx;
+    const barH = S * 0.017;
+    AGENTS.forEach(a => {
+      const sw = Math.max(3, a.share * lw - 2);
+      ctx.fillStyle = a.color; ctx.fillRect(bx, ay, sw, barH);
+      bx += sw + 2;
+    });
+    ay += barH + small * 2.3;
+    let gx = lx;
+    AGENTS.slice(0, 5).forEach(a => {
+      const txt = `${a.short}  ${fmtPct(a.share)}`;
+      setText(ctx, `600 ${small * 1.1}px ${sans}`, PAPER, 'left', 'alphabetic', 0);
+      const tw = ctx.measureText(txt).width;
+      if (gx + small * 1.5 + tw > lx + lw) return;
+      ctx.fillStyle = a.color; ctx.beginPath(); ctx.arc(gx + small * 0.46, ay - small * 0.4, small * 0.46, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = PAPER; ctx.fillText(txt, gx + small * 1.5, ay);
+      gx += small * 1.5 + tw + small * 2.3;
+    });
+
+    // Model roles
+    const footY = H - pad;
+    let ry = wide ? pad + small * 2.3 + small * 2.4 : ay + S * (tall ? 0.07 : 0.062);
+    const rBottom = footY - small * 3.4;
+    fine('WHAT EACH MODEL DID', rx, ry, 'left', rgba(PAPER, 0.56));
+    ry += small * 1.1;
+    const rhMin = S * 0.08;
+    const nRoles = Math.max(0, Math.min(ROLES.length, Math.floor((rBottom - ry) / rhMin)));
+    const rh = nRoles ? Math.min((rBottom - ry) / nRoles, rhMin * 1.3) : rhMin;   // rows share the block evenly
+    ROLES.slice(0, nRoles).forEach((r, i) => {
+      const top = ry + i * rh;
+      ctx.fillStyle = i ? rgba(PAPER, 0.2) : PAPER; ctx.fillRect(rx, top, rw, i ? 1.2 : Math.max(2, S * 0.003));
+      const base = top + (rh - S * 0.062) / 2 + S * 0.026;      // two-line block centred in its row
+      ctx.fillStyle = r.color; ctx.beginPath(); ctx.arc(rx + small * 0.5, base - S * 0.0095, small * 0.5, 0, Math.PI * 2); ctx.fill();
+      setText(ctx, `600 ${S * 0.027}px ${sans}`, PAPER, 'left', 'alphabetic', -S * 0.0003);
+      ctx.fillText(r.name, rx + small * 1.7, base);
+      setText(ctx, `italic 400 ${S * 0.031}px ${serif}`, PAPER, 'right', 'alphabetic', 0);
+      ctx.fillText(r.role_title, rx + rw, base);
+      setText(ctx, `400 ${S * 0.0196}px ${sans}`, rgba(PAPER, 0.56), 'left', 'alphabetic', 0);
+      ctx.fillText(r.proof, rx + small * 1.7, base + S * 0.029);
+    });
+
+    ctx.fillStyle = rgba(PAPER, 0.2); ctx.fillRect(x0, footY - small * 2.1, cw, 1.2);
+    let topProj = (!hideProjects && PROJS[0]) ? `TOP WORKSPACE · ${String(PROJS[0].name).toUpperCase()}` : `${fmtInt(T.projects)} WORKSPACES`;
+    setText(ctx, `500 ${small}px ${sans}`, PAPER, 'left', 'alphabetic', track);
+    const fw = str => ctx.measureText(str).width;
+    const rightOpts = [`${T.peak_parallel_sessions} SESSIONS AT PEAK · BUSIEST HOUR ${DATA.peak_hour_label}`, `BUSIEST HOUR ${DATA.peak_hour_label}`];
+    const footGap = small * 2.4;
+    const right = rightOpts.find(r => fw(topProj) + fw(r) + footGap <= cw) || rightOpts[1];
+    while (topProj.length > 4 && fw(topProj) + fw(right) + footGap > cw) topProj = topProj.slice(0, -2).trimEnd() + '…';
+    fine(topProj, x0, footY, 'left', rgba(PAPER, 0.56), 500);
+    fine(right, x1, footY, 'right', rgba(PAPER, 0.56), 500);
+    ctx.restore();
+  }
+
+  const POSTER_SIZES = {
+    story: { label: '9:16', w: 1080, h: 1920 },
+    portrait: { label: '4:5', w: 1080, h: 1350 },
+    wide: { label: '16:9', w: 1920, h: 1080 },
+  };
+  function drawPoster(canvas) {
+    const spec = POSTER_SIZES[posterSize];
+    canvas.width = spec.w; canvas.height = spec.h;
+    const ctx = canvas.getContext('2d');
+    if (posterMode === 'collectible') drawCollectible(ctx, spec.w, spec.h, { kind: posterSize });
+    else drawStatsPoster(ctx, spec.w, spec.h, posterSize);
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  // The ten cards
+  // ══════════════════════════════════════════════════════════════════
+  const mast = (no, left, right, d) =>
+    `<div class="mast a fade"${D(d || 40)}><span><span class="no">${no}</span>${left}</span><span class="r">${right || ''}</span></div>`;
+  const dnaBar = d => {
+    const sum = DNA_KEYS.reduce((s, [k]) => s + ((d || {})[k] || 0), 0) || 1;
+    return DNA_KEYS.map(([k]) => ((d || {})[k] || 0) > 0
+      ? `<i style="flex:${Math.round(((d[k] || 0) / sum) * 1000)} 1 0;background:${DNA_COLORS[k]}"></i>` : '').join('');
+  };
+  const sumArr = a => a.reduce((s, v) => s + v, 0);
+  const ARCH_NAMES = { conductor: 'Conductor', relentless_shipper: 'Relentless Shipper', marathoner: 'Marathoner', terminal_whisperer: 'Terminal Whisperer', polyglot: 'Polyglot', night_shift: 'Night Shift' };
+
+  const CARDS = [
+    // 01 · Cover
+    {
+      id: 'open', theme: 'ink', dur: 9000,
+      render() {
+        const hook = LF_WITHOUT_TOP
+          ? `${esc(TOP_AGENT.name)} led your ${T.span_days} days. <em>Who was in the room for your longest sitting?</em>`
+          : `${T.span_days} days, ${AGENTS.length} coding agents. <em>Here is how you actually split the work.</em>`;
+        const toc = [
+          ['02', 'Your time vs. agent time', `${T.leverage}×`],
+          ['03', 'The roster', `${AGENTS.length} agents`],
+          ['04', 'What each model did', `${ROLES.length} models`],
+          ['05', 'The streak', `${T.longest_streak_days} days`],
+          ['06', 'The 24-hour rhythm', `${esc(DATA.peak_hour_label)} peak`],
+          ['07', 'Workspaces', fmtInt(T.projects)],
+          ['08', 'The longest sitting', `${LF.hours || T.longest_focus_hours}h`],
+          ['09', 'Your archetype', 'sealed'],
+        ];
+        return `<div class="card">
+          ${mast('01', 'The year in agents', esc(RANGE))}
+          <canvas class="dot-canvas" id="dotYear"></canvas>
+          <div class="cover-key a fade"${D(1300)}>
+            <span class="label">One dot ≈ ${(100 / YEAR_DOTS.lit).toFixed(1)}% of agent-hours</span>
+            <span class="legend">${agentLegend(AGENTS.filter((a, i) => YEAR_DOTS.counts[i] > 0))}</span>
+          </div>
+          <h1 class="headline a line" style="margin-top:6cqw"${D(700)}>${hook}</h1>
+          <div class="sp"></div>
+          <div class="label a fade"${D(1400)}>In this issue</div>
+          <div class="toc">
+            ${toc.map((r, i) => `<div class="toc-row a${r[2] === 'sealed' ? ' sealed' : ''}"${D(1450 + i * 70)}>
+              <span class="n">${r[0]}</span><span>${r[1]}</span><span class="lead"></span><span class="v">${r[2]}</span></div>`).join('')}
+          </div>
+          <div class="cover-foot label a fade"${D(2100)}>
+            <span>${fmtInt(T.sessions)} sessions read locally · nothing uploaded</span><span class="go">Tap →</span>
+          </div>
+        </div>`;
+      },
+      mount() { runCanvas(document.getElementById('dotYear'), 1900, drawDotYear); }
+    },
+
+    // 02 · Your time vs. agent time
+    {
+      id: 'hours', theme: 'obsidian', dur: 11000,
+      render() {
+        const pw = DATA.peak_parallel_window || {};
+        const peak = pw.session_count || T.peak_parallel_sessions;
+        const youPct = Math.max(1.5, (T.hours_together / Math.max(T.agent_hours, 0.1)) * 100);
+        return `<div class="card">
+          ${mast('02', 'Leverage', `${fmtInt(T.sessions)} sessions`)}
+          <h2 class="headline a line"${D(120)}>Your time <em>vs.</em> agent time.</h2>
+          <div class="vs">
+            <div class="a"${D(320)}>
+              <div class="vs-top">
+                <div><div class="who">Your time</div><div class="what">Hours you were at the desk, prompting</div></div>
+                <div class="val figure-num"><span id="odoYou">0</span><small>h</small></div>
+              </div>
+              <div class="vs-bar"><i class="grow-x" style="width:${youPct.toFixed(2)}%;background:var(--fg);--d:520ms"></i></div>
+            </div>
+            <div class="a"${D(480)}>
+              <div class="vs-top">
+                <div><div class="who" style="color:var(--clay)">Agent time</div><div class="what">Runtime of every agent session, added up</div></div>
+                <div class="val figure-num" style="color:var(--clay)"><span id="odoAgents">0</span><small>h</small></div>
+              </div>
+              <div class="vs-bar grow-x" style="--d:760ms">${AGENTS.map(a => `<i style="flex:${Math.max(1, Math.round(a.share * 1000))} 1 0;background:${a.color}"></i>`).join('')}</div>
+            </div>
+          </div>
+          <div class="vs-eq a"${D(760)}>
+            <div class="x figure-num"><span id="odoLev">0</span><small>×</small></div>
+            <p class="note">For every hour you put in, your agents put in <b>${T.leverage}</b>. That only works because they run <b>side by side</b> — at the peak, ${peak} sessions at once.</p>
+          </div>
+          <div class="fig-head a fade"${D(980)}>
+            <span class="label"><b>Your busiest 10 minutes</b> · ${fmtDate(pw.start)}</span>
+            <span class="label">${peak} sessions live</span>
+          </div>
+          <div class="cv a fade" style="margin-top:1.8cqw"${D(1000)}><canvas id="ganttCanvas"></canvas></div>
+          <div class="legend a fade" style="margin-top:1.6cqw"${D(1100)}>${agentLegend(AGENTS.filter(a => (pw.lanes || []).some(l => l.agent === a.id)))}<span class="k">one bar = one live session</span></div>
+          <div class="foot-facts a"${D(1250)}>
+            <div class="fact"><div class="v figure-num">${fmtCompact(T.tokens_total)}</div><div class="label l">Tokens · <b>${CACHE_PCT}% cache reads</b></div></div>
+            <div class="fact"><div class="v figure-num">${fmtUsd(T.api_cost_usd)}</div><div class="label l">API-price estimate</div></div>
+          </div>
+        </div>`;
+      },
+      mount() {
+        animateNumber(document.getElementById('odoYou'), T.hours_together, fmtH, 1100);
+        animateNumber(document.getElementById('odoAgents'), T.agent_hours, fmtH, 1500);
+        animateNumber(document.getElementById('odoLev'), T.leverage, v => v.toFixed(1), 1700);
+        runCanvas(document.getElementById('ganttCanvas'), 2600, drawGantt);
+      }
+    },
+
+    // 03 · The roster
+    {
+      id: 'roster', theme: 'paper', dur: 10000,
+      render() {
+        const sh = DATA.shift_day;
+        const head = sh
+          ? `${esc(TOP_AGENT.name)} ran ${fmtPct(TOP_AGENT.share)} of the hours — <em>then ${esc(AGENT_NAMES[sh.agent] || sh.agent)} moved in.</em>`
+          : `${esc(TOP_AGENT.name)} ran <em>${fmtPct(TOP_AGENT.share)} of the hours.</em>`;
+        return `<div class="card">
+          ${mast('03', 'The roster', 'Agent-hours per day')}
+          <h2 class="headline a line"${D(120)}>${head}</h2>
+          <div class="cv a fade" style="margin-top:4.6cqw"${D(360)}><canvas id="shiftCanvas"></canvas></div>
+          <div class="roster" style="margin-top:3.4cqw">
+            ${AGENTS.map((a, i) => `
+              <div class="roster-row a"${D(700 + i * 90)}>
+                <span class="sw" style="background:${a.color}"></span>
+                <div class="nm">${esc(a.name)}<span class="sub">${fmtInt(a.sessions)} ${a.sessions === 1 ? 'session' : 'sessions'} · ${a.tokens ? fmtCompact(a.tokens) + ' tokens' : 'tokens not logged'}</span></div>
+                <div class="hrs">${fmtH(a.agent_hours)}h</div>
+                <div class="pct">${fmtPct(a.share)}</div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+      },
+      mount() { runCanvas(document.getElementById('shiftCanvas'), 2000, drawShiftChart); }
+    },
+
+    // 04 · What each model did
+    {
+      id: 'roles', theme: 'ink', dur: 12000,
+      render() {
+        const primary = ROLES.slice(0, 5), rest = ROLES.slice(5);
+        return `<div class="card">
+          ${mast('04', 'Model roles', `All ${ROLES.length} active models`)}
+          <h2 class="headline a line"${D(120)}>What each model <em>actually did.</em></h2>
+          <div class="dna-key a fade"${D(300)}>
+            <span class="label">Bar = its tool calls</span>
+            <span class="legend">${DNA_KEYS.map(([k, l]) => `<span class="k"><i class="sq" style="background:${DNA_COLORS[k]}"></i>${l}</span>`).join('')}</span>
+          </div>
+          <div class="models">
+            ${primary.map((m, i) => `<div class="model a"${D(380 + i * 100)}>
+              <div class="model-top">
+                <div class="model-name"><span class="sw" style="background:${m.color}"></span><span class="nm">${esc(m.name)}</span><span class="sh">${fmtPct(m.share)}</span></div>
+                <span class="model-role">${esc(m.role_title)}</span>
+              </div>
+              <div class="model-proof">${esc(m.proof)}</div>
+              <div class="dna grow-x"${D(520 + i * 100)}>${dnaBar(m.dna)}</div>
+            </div>`).join('')}
+          </div>
+          ${rest.length ? `<div class="rotation a fade"${D(1000)}>
+            <div class="label">Also in rotation · ${rest.length} more</div>
+            <div class="rotation-grid">
+              ${rest.map(m => `<div class="rot">
+                <div class="rot-top"><span class="nm"><i style="background:${m.color}"></i>${esc(m.name)}</span><span class="sh">${fmtPct(m.share)}</span></div>
+                <div class="dna">${dnaBar(m.dna)}</div>
+              </div>`).join('')}
+            </div>
+          </div>` : ''}
+        </div>`;
+      }
+    },
+
+    // 05 · The streak
+    {
+      id: 'heat', theme: 'paper', dur: 10000,
+      render() {
+        const bd = DATA.busiest_day || {};
+        const dad = DATA.daily_agent_days || {};
+        const running = T.streak_end === DATA.date_range.end;
+        const scale = HOUR_STEPS.map(s => `<i style="background:${mix(PAPER, TOP_AGENT.color || CLAY, s[1])}"></i>`).join('');
+        return `<div class="card">
+          ${mast('05', 'The streak', `${T.active_days} active days of ${T.span_days}`)}
+          <div class="streak-hero a"${D(140)}>
+            <div class="big figure-num" id="odoStreak">0</div>
+            <div class="txt">
+              <div class="t">days <em class="serif-it">in a row</em></div>
+              <div class="label" style="margin-top:1.8cqw">${fmtDate(T.streak_start)} → ${fmtDate(T.streak_end)} · ${running ? 'still going' : 'unbroken'}</div>
+            </div>
+          </div>
+          <div class="cv a fade" style="margin-top:2.4cqw"${D(320)}><canvas id="heatCanvas"></canvas></div>
+          <div class="cal-key hair a fade" style="margin-top:1.6cqw"${D(900)}>
+            <span class="label">Color · lead agent</span>
+            <span class="legend">${agentLegend(AGENTS.filter(a => (dad[a.id] || 0) > 0), a => dad[a.id] + 'd')}</span>
+            <span class="scale"><i class="ul"></i>streak</span>
+          </div>
+          <div class="cal-key a fade"${D(980)}>
+            <span class="label">Depth · your hours</span>
+            <span class="scale">&lt;2h ${scale} 12h+</span>
+            <span class="scale"><i class="pk"></i>busiest day</span>
+          </div>
+          <div class="facts-3 a"${D(1100)}>
+            <div class="fact"><div class="v figure-num">${fmtDate(bd.date)}</div><div class="label l">Busiest day</div></div>
+            <div class="fact"><div class="v figure-num">${bd.hours || 0}h</div><div class="label l">${fmtInt(bd.prompts)} prompts</div></div>
+            <div class="fact"><div class="v figure-num">${esc(AGENT_SHORT[bd.agent] || '—')}</div><div class="label l">Led that day</div></div>
+          </div>
+        </div>`;
+      },
+      mount() {
+        animateNumber(document.getElementById('odoStreak'), T.longest_streak_days, v => String(Math.round(v)), 1200);
+        runCanvas(document.getElementById('heatCanvas'), 1900, drawCalendar);
+      }
+    },
+
+    // 06 · The 24-hour rhythm, stacked by agent
+    {
+      id: 'clock', theme: 'obsidian', dur: 10000,
+      render() {
+        const peaks = (DATA.dual_peaks || []).slice();
+        const p1 = peaks[0] || { label: DATA.peak_hour_label, hours: 0, hour: DATA.peak_hour };
+        const p2 = peaks[1];
+        const close = p2 && p1.hours > 0 && (p2.hours / p1.hours) >= 0.8;
+        const [e1, e2] = close ? [p1, p2].sort((a, b) => a.hour - b.hour) : [p1];
+        const head = close
+          ? `You peak twice: <em>${esc(e1.label)} and ${esc(e2.label)}.</em>`
+          : `You peak at <em>${esc(p1.label)}.</em>`;
+        const aPeak = HOUR_AGENT_TOTAL.indexOf(Math.max(...HOUR_AGENT_TOTAL));
+        const youNight = sumArr(HOUR_YOU.slice(0, 6)), agNight = sumArr(HOUR_AGENT_TOTAL.slice(0, 6));
+        const youTot = sumArr(HOUR_YOU) || 1, agTot = sumArr(HOUR_AGENT_TOTAL) || 1;
+        const parts = [['Night', '12–6 AM', 0, 6], ['Morning', '6 AM–12', 6, 12], ['Afternoon', '12–6 PM', 12, 18], ['Evening', '6 PM–12', 18, 24]];
+        const present = AGENTS.filter(a => HOUR_AGENTS.some(o => (o[a.id] || 0) > 0));
+        return `<div class="card">
+          ${mast('06', '24-hour rhythm', 'Stacked by agent')}
+          <h2 class="headline a line"${D(120)}>${head}</h2>
+          <div class="clock-wrap">${buildClockSVG()}</div>
+          <div class="legend a fade" style="justify-content:center"${D(1000)}>
+            <span class="k"><i class="sq" style="background:${PAPER}"></i>You, inside</span>
+            ${agentLegend(present)}
+          </div>
+          <p class="note a" style="margin-top:2.4cqw"${D(1100)}>Inside the ring: <b>your</b> hours at the desk. Outside: agent runtime, stacked by agent. Your agents peaked at <b>${hourLabel(aPeak)}</b> (◦) — and between midnight and 6 AM they ran <b>${fmtHr(agNight)}</b> to your <b>${fmtHr(youNight)}</b>.</p>
+          <div class="dayparts a"${D(1250)}>
+            ${parts.map(([n, r, a, b]) => `<div class="daypart">
+              <div class="label"><b>${n}</b></div>
+              <div class="v figure-num">${Math.round(sumArr(HOUR_YOU.slice(a, b)) / youTot * 100)}%</div>
+              <div class="s">agents ${Math.round(sumArr(HOUR_AGENT_TOTAL.slice(a, b)) / agTot * 100)}%</div>
+            </div>`).join('')}
+          </div>
+        </div>`;
+      }
+    },
+
+    // 07 · Workspaces
+    {
+      id: 'projects', theme: 'paper', dur: 10000,
+      render() {
+        const top = PROJS[0] || { name: 'Workspace', hours: 0, sessions: 0 };
+        const ret = DATA.most_returned_project || top;
+        const maxH = Math.max(0.1, ...PROJS.map(p => p.hours));
+        const head = ret.name !== top.name
+          ? `You lived in <em>${esc(top.name)}</em> — and kept going back to <em>${esc(ret.name)}</em>.`
+          : `<em>${esc(top.name)}</em> was home base.`;
+        return `<div class="card">
+          ${mast('07', 'Workspaces', `${fmtInt(T.projects)} detected`)}
+          <h2 class="headline a line"${D(120)}>${head}</h2>
+          <p class="note a" style="margin-top:2.6cqw"${D(300)}><b>${fmtH(top.hours)}h</b> of agent time in ${esc(top.name)}${ret.name !== top.name ? `; <b>${fmtInt(ret.sessions)}</b> separate sessions in ${esc(ret.name)}, the most of any folder` : ''}.</p>
+          <div class="projects">
+            ${PROJS.slice(0, 6).map((p, i) => {
+              const parts = Object.entries(p.agents || {}).sort((a, b) => b[1] - a[1]);
+              return `<div class="proj a"${D(380 + i * 90)}>
+                <div class="proj-top"><span class="rk">0${i + 1}</span><span class="nm">${esc(p.name)}</span><span class="hr">${fmtH(p.hours)}h</span></div>
+                <div class="proj-track"><div class="proj-bar grow-x" style="width:${Math.max(1.5, (p.hours / maxH) * 100).toFixed(2)}%;--d:${520 + i * 90}ms">
+                  ${parts.map(([aid, h]) => `<i style="flex:${Math.max(1, Math.round(h * 100))} 1 0;background:${AGENT_COLORS[aid] || CLAY}"></i>`).join('')}
+                </div></div>
+                <div class="proj-sub">${fmtInt(p.sessions)} sessions · ${parts.filter(([, h]) => h >= 0.5).map(([aid, h]) => `${esc(AGENT_SHORT[aid] || aid)} ${fmtHr(h)}`).join(' · ')}</div>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="legend hair a fade" style="padding-top:1.8cqw"${D(1000)}>${agentLegend()}<span class="k">bar length = agent-hours</span></div>
+        </div>`;
+      }
+    },
+
+    // 08 · The longest sitting
+    {
+      id: 'sitting', theme: 'clay', dur: 11000,
+      render() {
+        const ac = LF.agent_counts || {};
+        const head = LF_WITHOUT_TOP
+          ? `Your longest sitting? <em>${esc(TOP_AGENT.short)} wasn’t even in it.</em>`
+          : `Your longest <em>unbroken sitting.</em>`;
+        const every = LF.prompts ? (LF.hours * 60 / LF.prompts) : 0;
+        const cjk = /[\u3000-\u9fff\uac00-\ud7af]/.test(LF.first_prompt || '');
+        const qLen = (LF.first_prompt || '').length * (cjk ? 1.7 : 1);
+        const qCls = (cjk ? ' cjk' : '') + (qLen <= 64 ? ' q-l' : qLen <= 120 ? ' q-m' : '');
+        const inSit = (LF.agents || []).map(aid => ({ id: aid, short: AGENT_SHORT[aid] || aid, color: AGENT_COLORS[aid] || PAPER }));
+        return `<div class="card">
+          ${mast('08', 'The longest sitting', fmtDate(LF.start))}
+          <h2 class="headline a line"${D(120)}>${head}</h2>
+          <div class="sit-facts a"${D(360)}>
+            <div class="big figure-num">${LF.hours}<small>h</small></div>
+            <div class="txt">${fmtTime(LF.start)} → ${fmtTime(LF.end)}<br>${fmtInt(LF.prompts)} prompts — one every ${every.toFixed(1)} min${LF.project ? `<br>in ${esc(LF.project)}` : ''}</div>
+          </div>
+          <div class="quote">
+            ${LF.first_prompt ? `<div class="quote-head a fade"${D(560)}>
+              <span class="label" style="color:var(--ink)">It opened with · ${fmtTime(LF.start)}</span>
+              <button class="quote-btn" id="btnBlur">Hide text</button>
+            </div>
+            <div class="quote-body a"${D(620)}>
+              <div class="quote-text${qCls}" id="quoteText">${esc(LF.first_prompt)}</div>
+            </div>` : ''}
+          </div>
+          <div class="band a fade"${D(820)}>
+            <div class="band-head">
+              <span class="label"><b>Every prompt</b> · real timestamps</span>
+              <span class="legend">${agentLegend(inSit, a => ac[a.id] || '')}</span>
+            </div>
+            <canvas class="ticks-canvas" id="ticksCanvas"></canvas>
+          </div>
+        </div>`;
+      },
+      mount() {
+        runCanvas(document.getElementById('ticksCanvas'), 2400, drawPromptTicks);
+        const btn = document.getElementById('btnBlur'), qt = document.getElementById('quoteText');
+        if (btn && qt) btn.addEventListener('click', () => {
+          btn.textContent = qt.classList.toggle('blurred') ? 'Show text' : 'Hide text';
+        });
+      }
+    },
+
+    // 09 · The collectible
+    {
+      id: 'arch', theme: 'ink', dur: 12000,
+      render() {
+        const scores = Object.entries(ARCH.scores || {}).sort((a, b) => b[1] - a[1]);
+        const runners = scores.filter(([k]) => k !== ARCH.key).slice(0, 2);
+        const own = (ARCH.scores || {})[ARCH.key];
+        const realKey = (DATA.archetype || {}).key, preview = !!realKey && realKey !== ARCH.key;   // ?arch= override
+        const rows = [
+          ['Window', `${RANGE}`],
+          ['Your time', `${fmtH(T.hours_together)}h`],
+          ['Agent time', `${fmtH(T.agent_hours)}h`],
+          ['Peak 10 minutes', `${T.peak_parallel_sessions} sessions`],
+          ['Longest streak', `${T.longest_streak_days} days`],
+          ['Longest sitting', `${T.longest_focus_hours}h`],
+          ['Ensemble', AGENTS.map(a => a.short).join(' · ')],
+        ];
+        return `<div class="card">
+          ${mast('09', 'Your archetype', 'Tap the card to flip')}
+          <div class="col-wrap" id="colWrap">
+            <div class="col-pop a pop"${D(160)}>
+              <div class="col-tilt" id="colTilt">
+                <div class="collectible${Q.has('flip') ? ' flipped' : ''}" id="collectibleCard" data-noadvance>
+                  <div class="col-face col-front"><canvas id="colCanvas"></canvas><i class="sheen"></i></div>
+                  <div class="col-face col-back">
+                    <div class="label" style="color:var(--ink)">Programme notes · ${esc(ARCH.title)}</div>
+                    <div class="eq">
+                      <span class="op"></span><span class="n">${fmtH(T.agent_hours)}</span><span class="u">hours of<br>agent runtime</span>
+                      <span class="op">÷</span><span class="n">${fmtH(T.hours_together)}</span><span class="u">hours of<br>your own time</span>
+                      <span class="rule"></span><span></span>
+                      <span class="op">=</span><span class="n res">${T.leverage}×</span><span class="u">agent hours per<br>hour of yours</span>
+                    </div>
+                    <div class="prog">
+                      ${rows.map(r => `<div class="prog-row"><span>${r[0]}</span><span class="lead"></span><span class="v">${esc(r[1])}</span></div>`).join('')}
+                    </div>
+                    <div class="runners label" style="color:var(--ink)">${preview
+                      ? `Preview · scored ${own != null ? own.toFixed(1) : '–'} · your archetype: ${ARCH_NAMES[realKey] || realKey}${(ARCH.scores || {})[realKey] != null ? ' ' + ARCH.scores[realKey].toFixed(1) : ''}`
+                      : `${own != null ? `Scored ${own.toFixed(1)}` : 'Scored'} · runners-up: ${runners.map(([k, v]) => `${ARCH_NAMES[k] || k} ${v.toFixed(1)}`).join(', ')}`}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="col-cap a"${D(700)}>${esc(ARCH.line)}</p>
+        </div>`;
+      },
+      mount() {
+        runCanvas(document.getElementById('colCanvas'), 2600,
+          (ctx, W, H, p) => drawCollectible(ctx, W, H, { kind: 'card', progress: p }), [1000, 1400]);
+        const card = document.getElementById('collectibleCard');
+        const tilt = document.getElementById('colTilt'), wrap = document.getElementById('colWrap');
+        if (card) card.addEventListener('click', () => card.classList.toggle('flipped'));
+        if (tilt && wrap && !STILL) {
+          wrap.addEventListener('pointermove', e => {
+            const r = wrap.getBoundingClientRect(), tr = tilt.parentElement.getBoundingClientRect();
+            const px = clamp01((e.clientX - tr.left) / tr.width), py = clamp01((e.clientY - tr.top) / tr.height);
+            if (e.clientY < r.top || e.clientY > r.bottom) return;
+            tilt.classList.add('live');
+            tilt.style.transform = `rotateX(${((0.5 - py) * 10).toFixed(2)}deg) rotateY(${((px - 0.5) * 12).toFixed(2)}deg)`;
+            tilt.style.setProperty('--sx', (px * 100).toFixed(1) + '%');
+            tilt.style.setProperty('--sy', (py * 100).toFixed(1) + '%');
+          });
+          wrap.addEventListener('pointerleave', () => { tilt.classList.remove('live'); tilt.style.transform = ''; });
+        }
+      }
+    },
+
+    // 10 · Poster studio
+    {
+      id: 'summary', theme: 'paper', dur: 60000, interactive: true,
+      render() {
+        return `<div class="card">
+          ${mast('10', 'Take it with you', 'Rendered on this device')}
+          <div class="studio-bar a fade"${D(100)}>
+            <div class="tabs" id="modeSeg">
+              <button class="tab ${posterMode === 'collectible' ? 'active' : ''}" data-mode="collectible">Card</button>
+              <button class="tab ${posterMode === 'stats' ? 'active' : ''}" data-mode="stats">Stats</button>
+            </div>
+            <div class="tabs" id="sizeSeg">
+              ${Object.entries(POSTER_SIZES).map(([k, v]) => `<button class="tab ${k === posterSize ? 'active' : ''}" data-size="${k}">${v.label}</button>`).join('')}
+            </div>
+            <div class="tabs">
+              <button class="tog ${hideCost ? 'on' : ''}" id="togCost">Hide $</button>
+              <button class="tog ${hideProjects ? 'on' : ''}" id="togProj">Hide dir</button>
+            </div>
+          </div>
+          <div class="poster-stage a pop"${D(200)}><canvas class="poster-canvas" id="posterCanvas"></canvas></div>
+          <div class="poster-actions a"${D(320)}>
+            <div class="poster-btns">
+              <button class="btn-primary" id="btnSavePng"><span>Download PNG</span><span class="dim" id="posterDim"></span></button>
+              <button class="btn-sec" id="btnCopyPng">Copy PNG</button>
+            </div>
+            <div class="poster-share">
+              <div class="share-grp">
+                <button class="btn-text" id="btnShareX">Post on X ↗</button>
+                <button class="btn-text" id="btnCopyText">Copy caption</button>
+              </div>
+              <button class="btn-text" id="btnReplay">Replay</button>
+            </div>
+          </div>
+        </div>`;
+      },
+      mount() {
+        const cv = document.getElementById('posterCanvas'), dim = document.getElementById('posterDim');
+        const SHARE_URL = 'https://agentwrapped.pages.dev';
+        const redraw = () => {
+          if (!cv) return;
+          drawPoster(cv);
+          dim.textContent = `${POSTER_SIZES[posterSize].w} × ${POSTER_SIZES[posterSize].h}`;
+        };
+        const triggerDownload = () => {
+          const a = document.createElement('a');
+          a.download = `agent-wrapped-${DATA.year}-${posterMode}-${posterSize}.png`;
+          a.href = cv.toDataURL('image/png');
+          a.click();
+        };
+        const copyCanvasPng = async () => {
+          if (!navigator.clipboard || !window.ClipboardItem) return false;
+          try {
+            const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+            if (!blob) return false;
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            return true;
+          } catch (_) { return false; }
+        };
+        const shareText = () => {
+          const parts = [
+            `My ${DATA.year} Agent Wrapped: ${ARCH.title}`,
+            '',
+            `${fmtH(T.hours_together)} at the desk · ${fmtH(T.agent_hours)} of agent runtime (${fmtX(T.leverage)} leverage) across ${AGENTS.length} coding ${AGENTS.length === 1 ? 'agent' : 'agents'}.`,
+          ];
+          if (!hideCost && T.api_cost_usd > 0) parts[2] += ` Est. ${fmtUsd(T.api_cost_usd)} in API usage.`;
+          parts.push('', `Run yours locally (Python stdlib, 0 bytes uploaded):`, SHARE_URL);
+          return parts.join('\n');
+        };
+        const flashBtn = (btn, msg) => {
+          const orig = btn.dataset.orig || btn.textContent;
+          btn.dataset.orig = orig;
+          btn.textContent = msg;
+          clearTimeout(btn._t);
+          btn._t = setTimeout(() => { btn.textContent = orig; }, 1800);
+        };
+        redraw();
+        redrawFns.push(redraw);
+        const seg = (sel, attr, set) => document.querySelectorAll(sel).forEach(btn => btn.addEventListener('click', () => {
+          set(btn.dataset[attr]);
+          document.querySelectorAll(sel).forEach(b => b.classList.toggle('active', b === btn));
+          redraw();
+        }));
+        seg('#modeSeg .tab', 'mode', v => { posterMode = v; });
+        seg('#sizeSeg .tab', 'size', v => { posterSize = v; });
+        document.getElementById('togCost').addEventListener('click', function () { hideCost = !hideCost; this.classList.toggle('on', hideCost); redraw(); });
+        document.getElementById('togProj').addEventListener('click', function () { hideProjects = !hideProjects; this.classList.toggle('on', hideProjects); redraw(); });
+        document.getElementById('btnSavePng').addEventListener('click', triggerDownload);
+        document.getElementById('btnCopyPng').addEventListener('click', async function () {
+          const ok = await copyCanvasPng();
+          if (ok) flashBtn(this, 'Copied ✓');
+          else { triggerDownload(); flashBtn(this, 'Saved ✓'); }
+        });
+        document.getElementById('btnCopyText').addEventListener('click', async function () {
+          const txt = shareText();
+          try { await navigator.clipboard.writeText(txt); } catch (_) {
+            const ta = document.createElement('textarea');
+            ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } finally { ta.remove(); }
+          }
+          flashBtn(this, 'Copied ✓');
+        });
+        document.getElementById('btnShareX').addEventListener('click', async function () {
+          const copied = await copyCanvasPng();
+          const url = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText())}`;
+          window.open(url, '_blank', 'noopener,noreferrer');
+          flashBtn(this, copied ? 'PNG copied · paste on X' : 'Opened X ↗');
+        });
+        document.getElementById('btnReplay').addEventListener('click', () => { paused = false; btnPause.textContent = 'Pause'; showCard(0); });
+      }
+    }
+  ];
+
+  // ── Deck navigation ────────────────────────────────────────────────
+  barsEl.innerHTML = CARDS.map((c, i) => `<div class="bar" data-idx="${i}"><i></i></div>`).join('');
+  barsEl.querySelectorAll('.bar').forEach(b => {
+    b.addEventListener('click', e => { e.stopPropagation(); showCard(Number(b.dataset.idx)); });
+  });
+
+  function updateProgress(now) {
+    const c = CARDS[curIdx];
+    const fill = barsEl.querySelectorAll('.bar > i')[curIdx];
+    const elapsed = elapsedBeforePause + (now - cardStart);
+    const ratio = Math.min(1, elapsed / c.dur);
+    fill.style.width = (ratio * 100) + '%';
+    if (ratio >= 1) { showCard(curIdx + 1); return; }
+    rafId = requestAnimationFrame(updateProgress);
+  }
+
+  function showCard(idx) {
+    idx = Math.max(0, Math.min(CARDS.length - 1, idx));
+    if (rafId) cancelAnimationFrame(rafId);
+    cleanupFns.forEach(fn => { try { fn(); } catch (_) {} });
+    cleanupFns = []; redrawFns = [];
+
+    curIdx = idx;
+    elapsedBeforePause = 0;
+    cardStart = performance.now();
+
+    const card = CARDS[curIdx];
+    phone.className = `phone theme-${card.theme}` + (card.interactive ? ' interactive-card' : '');
+    footIdx.textContent = `${String(curIdx + 1).padStart(2, '0')} / ${String(CARDS.length).padStart(2, '0')}`;
+    barsEl.querySelectorAll('.bar > i').forEach((f, i) => { f.style.width = i < curIdx ? '100%' : '0%'; });
+
+    stage.innerHTML = card.render();
+    if (card.mount) card.mount();
+    const last = curIdx === CARDS.length - 1;
+    if (STILL || last) barsEl.querySelectorAll('.bar > i')[curIdx].style.width = '100%';
+    else if (!paused) rafId = requestAnimationFrame(updateProgress);
+  }
+
+  function togglePause() {
+    if (STILL) return;
+    if (paused) {
+      paused = false; cardStart = performance.now(); btnPause.textContent = 'Pause';
+      if (curIdx < CARDS.length - 1) rafId = requestAnimationFrame(updateProgress);
+    } else {
+      paused = true; elapsedBeforePause += performance.now() - cardStart;
+      if (rafId) cancelAnimationFrame(rafId);
+      btnPause.textContent = 'Play';
+    }
+  }
+
+  btnPause.addEventListener('click', e => { e.stopPropagation(); togglePause(); });
+  document.getElementById('btnPrev').addEventListener('click', e => { e.stopPropagation(); showCard(curIdx - 1); });
+  document.getElementById('btnNext').addEventListener('click', e => { e.stopPropagation(); showCard(curIdx + 1); });
+
+  // Tap left quarter = back, anywhere else = forward. Controls and the flip card keep their own taps.
+  phone.addEventListener('click', e => {
+    if (e.target.closest('button, a, [data-noadvance], .bars')) return;
+    if (CARDS[curIdx].interactive) return;
+    const r = phone.getBoundingClientRect();
+    showCard(curIdx + ((e.clientX - r.left) < r.width * 0.24 ? -1 : 1));
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'Enter') showCard(curIdx + 1);
+    else if (e.key === 'ArrowLeft') showCard(curIdx - 1);
+    else if (e.key === ' ') { e.preventDefault(); togglePause(); }
+  });
+
+  const reqCard = Q.get('card');
+  const startIdx = reqCard ? Math.max(0, CARDS.findIndex(c => c.id === reqCard)) : 0;
+  if (STILL) btnPause.style.display = 'none';
+  showCard(startIdx);
+})();
+</script>
+</body>
+</html>

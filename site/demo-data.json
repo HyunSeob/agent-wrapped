@@ -1,0 +1,1920 @@
+{
+  "year": 2026,
+  "generated_at": "2026-12-08T09:30:00",
+  "date_range": {
+    "start": "2026-10-05",
+    "end": "2026-12-08"
+  },
+  "totals": {
+    "hours_together": 214.6,
+    "agent_hours": 987.2,
+    "leverage": 4.6,
+    "sessions": 2040,
+    "prompts": 3669,
+    "turns": 118771,
+    "tool_calls": 139186,
+    "subagents": 744,
+    "active_days": 58,
+    "span_days": 65,
+    "projects": 23,
+    "tokens_total": 16896313478,
+    "tokens_in": 339615900,
+    "tokens_out": 158825346,
+    "tokens_cache_write": 495061987,
+    "tokens_cache_read": 15902810245,
+    "cache_read_share": 0.9412,
+    "api_cost_usd": 19518.02,
+    "longest_streak_days": 52,
+    "streak_start": "2026-10-18",
+    "streak_end": "2026-12-08",
+    "peak_parallel_sessions": 8,
+    "peak_parallel_at": "2026-11-19T21:40",
+    "peak_parallel_agents": 5,
+    "longest_focus_hours": 9.4
+  },
+  "peak_parallel_window": {
+    "start": "2026-11-19T21:40",
+    "end": "2026-11-19T21:50",
+    "session_count": 8,
+    "lanes": [
+      {
+        "agent": "claude-code",
+        "s": 0.0,
+        "e": 0.485,
+        "events": 40
+      },
+      {
+        "agent": "claude-code",
+        "s": 0.074,
+        "e": 0.519,
+        "events": 64
+      },
+      {
+        "agent": "gemini-cli",
+        "s": 0.124,
+        "e": 0.881,
+        "events": 53
+      },
+      {
+        "agent": "codex",
+        "s": 0.127,
+        "e": 0.603,
+        "events": 28
+      },
+      {
+        "agent": "codex",
+        "s": 0.148,
+        "e": 0.752,
+        "events": 63
+      },
+      {
+        "agent": "antigravity",
+        "s": 0.212,
+        "e": 0.617,
+        "events": 22
+      },
+      {
+        "agent": "codex",
+        "s": 0.22,
+        "e": 0.834,
+        "events": 44
+      },
+      {
+        "agent": "cursor",
+        "s": 0.259,
+        "e": 0.679,
+        "events": 14
+      }
+    ]
+  },
+  "agents": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "short": "Claude",
+      "color": "#D97757",
+      "agent_hours": 406.7,
+      "share": 0.412,
+      "sessions": 612,
+      "prompts": 1384,
+      "turns": 61240,
+      "tokens": 9812440210,
+      "cost_usd": 14206.18,
+      "tool_calls": 72918,
+      "active_days": 55
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "short": "Codex",
+      "color": "#10A37F",
+      "agent_hours": 264.6,
+      "share": 0.268,
+      "sessions": 905,
+      "prompts": 1122,
+      "turns": 33610,
+      "tokens": 4016221904,
+      "cost_usd": 3418.62,
+      "tool_calls": 36207,
+      "active_days": 41
+    },
+    {
+      "id": "antigravity",
+      "name": "Antigravity",
+      "short": "Antigravity",
+      "color": "#4E8DF5",
+      "agent_hours": 184.6,
+      "share": 0.187,
+      "sessions": 288,
+      "prompts": 642,
+      "turns": 14905,
+      "tokens": 2207918334,
+      "cost_usd": 1284.4,
+      "tool_calls": 19330,
+      "active_days": 27
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "short": "Cursor",
+      "color": "#8B6DF6",
+      "agent_hours": 92.8,
+      "share": 0.094,
+      "sessions": 171,
+      "prompts": 403,
+      "turns": 6812,
+      "tokens": 611402118,
+      "cost_usd": 512.07,
+      "tool_calls": 8120,
+      "active_days": 19
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "short": "Gemini",
+      "color": "#E8A838",
+      "agent_hours": 38.5,
+      "share": 0.039,
+      "sessions": 64,
+      "prompts": 118,
+      "turns": 2204,
+      "tokens": 248330912,
+      "cost_usd": 96.75,
+      "tool_calls": 2611,
+      "active_days": 11
+    }
+  ],
+  "shift_day": {
+    "date": "2026-10-24",
+    "agent": "antigravity",
+    "hours": 4.2
+  },
+  "daily_stack": [
+    {
+      "date": "2026-10-05",
+      "claude-code": 1.98,
+      "codex": 0.3,
+      "antigravity": 0.43,
+      "cursor": 0.0,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-10-06",
+      "claude-code": 4.4,
+      "codex": 0.76,
+      "antigravity": 0.61,
+      "cursor": 0.25,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-10-08",
+      "claude-code": 5.38,
+      "codex": 0.97,
+      "antigravity": 0.77,
+      "cursor": 0.27,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-10-09",
+      "claude-code": 4.67,
+      "codex": 0.96,
+      "antigravity": 0.63,
+      "cursor": 0.0,
+      "gemini-cli": 0.11
+    },
+    {
+      "date": "2026-10-15",
+      "claude-code": 4.82,
+      "codex": 0.82,
+      "antigravity": 0.34,
+      "cursor": 0.19,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-10-16",
+      "claude-code": 4.33,
+      "codex": 0.78,
+      "antigravity": 1.19,
+      "cursor": 0.25,
+      "gemini-cli": 0.16
+    },
+    {
+      "date": "2026-10-18",
+      "claude-code": 3.5,
+      "codex": 0.99,
+      "antigravity": 0.57,
+      "cursor": 0.28,
+      "gemini-cli": 0.09
+    },
+    {
+      "date": "2026-10-19",
+      "claude-code": 6.46,
+      "codex": 1.21,
+      "antigravity": 0.44,
+      "cursor": 0.33,
+      "gemini-cli": 0.12
+    },
+    {
+      "date": "2026-10-20",
+      "claude-code": 12.27,
+      "codex": 0.96,
+      "antigravity": 1.03,
+      "cursor": 0.41,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-10-21",
+      "claude-code": 4.72,
+      "codex": 2.22,
+      "antigravity": 2.01,
+      "cursor": 2.42,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-10-22",
+      "claude-code": 9.38,
+      "codex": 1.79,
+      "antigravity": 1.0,
+      "cursor": 0.0,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-10-23",
+      "claude-code": 10.21,
+      "codex": 1.56,
+      "antigravity": 0.71,
+      "cursor": 0.49,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-10-24",
+      "claude-code": 2.9,
+      "codex": 1.37,
+      "antigravity": 4.24,
+      "cursor": 0.44,
+      "gemini-cli": 0.14
+    },
+    {
+      "date": "2026-10-25",
+      "claude-code": 6.47,
+      "codex": 1.02,
+      "antigravity": 0.73,
+      "cursor": 0.2,
+      "gemini-cli": 0.15
+    },
+    {
+      "date": "2026-10-26",
+      "claude-code": 6.77,
+      "codex": 1.46,
+      "antigravity": 1.07,
+      "cursor": 0.47,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-10-27",
+      "claude-code": 10.43,
+      "codex": 1.63,
+      "antigravity": 1.1,
+      "cursor": 0.34,
+      "gemini-cli": 0.23
+    },
+    {
+      "date": "2026-10-28",
+      "claude-code": 7.34,
+      "codex": 1.26,
+      "antigravity": 0.85,
+      "cursor": 0.0,
+      "gemini-cli": 0.18
+    },
+    {
+      "date": "2026-10-29",
+      "claude-code": 9.82,
+      "codex": 2.6,
+      "antigravity": 1.92,
+      "cursor": 0.0,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-10-30",
+      "claude-code": 10.8,
+      "codex": 2.8,
+      "antigravity": 1.19,
+      "cursor": 0.0,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-10-31",
+      "claude-code": 3.23,
+      "codex": 1.92,
+      "antigravity": 4.1,
+      "cursor": 0.0,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-11-01",
+      "claude-code": 6.45,
+      "codex": 0.91,
+      "antigravity": 0.84,
+      "cursor": 0.26,
+      "gemini-cli": 0.14
+    },
+    {
+      "date": "2026-11-02",
+      "claude-code": 14.55,
+      "codex": 2.85,
+      "antigravity": 1.17,
+      "cursor": 0.52,
+      "gemini-cli": 0.43
+    },
+    {
+      "date": "2026-11-03",
+      "claude-code": 2.78,
+      "codex": 2.06,
+      "antigravity": 5.27,
+      "cursor": 0.75,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-11-04",
+      "claude-code": 8.92,
+      "codex": 1.06,
+      "antigravity": 0.43,
+      "cursor": 0.0,
+      "gemini-cli": 0.24
+    },
+    {
+      "date": "2026-11-05",
+      "claude-code": 11.42,
+      "codex": 3.45,
+      "antigravity": 1.59,
+      "cursor": 1.33,
+      "gemini-cli": 0.34
+    },
+    {
+      "date": "2026-11-06",
+      "claude-code": 12.83,
+      "codex": 1.04,
+      "antigravity": 1.28,
+      "cursor": 0.0,
+      "gemini-cli": 0.21
+    },
+    {
+      "date": "2026-11-07",
+      "claude-code": 3.56,
+      "codex": 1.12,
+      "antigravity": 6.34,
+      "cursor": 0.61,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-11-08",
+      "claude-code": 9.4,
+      "codex": 1.28,
+      "antigravity": 1.44,
+      "cursor": 0.8,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-11-09",
+      "claude-code": 4.13,
+      "codex": 9.79,
+      "antigravity": 1.34,
+      "cursor": 0.97,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-11-10",
+      "claude-code": 3.11,
+      "codex": 6.51,
+      "antigravity": 1.31,
+      "cursor": 0.52,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-11-11",
+      "claude-code": 2.49,
+      "codex": 9.87,
+      "antigravity": 1.81,
+      "cursor": 0.61,
+      "gemini-cli": 0.16
+    },
+    {
+      "date": "2026-11-12",
+      "claude-code": 3.78,
+      "codex": 15.36,
+      "antigravity": 2.06,
+      "cursor": 1.19,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-11-13",
+      "claude-code": 3.14,
+      "codex": 8.43,
+      "antigravity": 0.73,
+      "cursor": 0.65,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-11-14",
+      "claude-code": 2.67,
+      "codex": 1.61,
+      "antigravity": 4.4,
+      "cursor": 0.69,
+      "gemini-cli": 0.16
+    },
+    {
+      "date": "2026-11-15",
+      "claude-code": 7.78,
+      "codex": 2.46,
+      "antigravity": 1.78,
+      "cursor": 0.82,
+      "gemini-cli": 0.31
+    },
+    {
+      "date": "2026-11-16",
+      "claude-code": 8.75,
+      "codex": 12.8,
+      "antigravity": 3.09,
+      "cursor": 0.0,
+      "gemini-cli": 0.9
+    },
+    {
+      "date": "2026-11-17",
+      "claude-code": 3.78,
+      "codex": 13.9,
+      "antigravity": 4.2,
+      "cursor": 1.71,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-11-18",
+      "claude-code": 10.33,
+      "codex": 1.13,
+      "antigravity": 0.88,
+      "cursor": 0.26,
+      "gemini-cli": 0.1
+    },
+    {
+      "date": "2026-11-19",
+      "claude-code": 12.93,
+      "codex": 32.45,
+      "antigravity": 3.94,
+      "cursor": 3.81,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-11-20",
+      "claude-code": 15.94,
+      "codex": 2.05,
+      "antigravity": 2.4,
+      "cursor": 0.59,
+      "gemini-cli": 0.19
+    },
+    {
+      "date": "2026-11-21",
+      "claude-code": 2.13,
+      "codex": 1.31,
+      "antigravity": 5.35,
+      "cursor": 0.68,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-11-22",
+      "claude-code": 10.08,
+      "codex": 1.07,
+      "antigravity": 1.11,
+      "cursor": 0.37,
+      "gemini-cli": 0.23
+    },
+    {
+      "date": "2026-11-23",
+      "claude-code": 14.95,
+      "codex": 1.08,
+      "antigravity": 1.25,
+      "cursor": 0.0,
+      "gemini-cli": 0.2
+    },
+    {
+      "date": "2026-11-24",
+      "claude-code": 4.44,
+      "codex": 6.52,
+      "antigravity": 3.07,
+      "cursor": 8.91,
+      "gemini-cli": 0.58
+    },
+    {
+      "date": "2026-11-25",
+      "claude-code": 13.52,
+      "codex": 1.57,
+      "antigravity": 1.78,
+      "cursor": 0.41,
+      "gemini-cli": 0.35
+    },
+    {
+      "date": "2026-11-26",
+      "claude-code": 11.02,
+      "codex": 8.08,
+      "antigravity": 3.15,
+      "cursor": 0.0,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-11-27",
+      "claude-code": 21.0,
+      "codex": 1.94,
+      "antigravity": 1.53,
+      "cursor": 0.93,
+      "gemini-cli": 0.53
+    },
+    {
+      "date": "2026-11-28",
+      "claude-code": 6.91,
+      "codex": 3.05,
+      "antigravity": 6.83,
+      "cursor": 0.0,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-11-29",
+      "claude-code": 12.67,
+      "codex": 1.41,
+      "antigravity": 1.39,
+      "cursor": 0.0,
+      "gemini-cli": 0.28
+    },
+    {
+      "date": "2026-11-30",
+      "claude-code": 24.72,
+      "codex": 4.61,
+      "antigravity": 5.44,
+      "cursor": 1.72,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-12-01",
+      "claude-code": 15.27,
+      "codex": 1.58,
+      "antigravity": 2.13,
+      "cursor": 0.0,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-12-02",
+      "claude-code": 3.94,
+      "codex": 1.55,
+      "antigravity": 10.0,
+      "cursor": 1.16,
+      "gemini-cli": 0.48
+    },
+    {
+      "date": "2026-12-03",
+      "claude-code": 21.52,
+      "codex": 3.19,
+      "antigravity": 2.4,
+      "cursor": 0.98,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-12-04",
+      "claude-code": 16.67,
+      "codex": 4.31,
+      "antigravity": 2.6,
+      "cursor": 0.58,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-12-05",
+      "claude-code": 2.82,
+      "codex": 1.48,
+      "antigravity": 5.98,
+      "cursor": 0.55,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-12-06",
+      "claude-code": 7.51,
+      "codex": 1.01,
+      "antigravity": 1.47,
+      "cursor": 0.0,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-12-07",
+      "claude-code": 13.86,
+      "codex": 3.06,
+      "antigravity": 1.14,
+      "cursor": 1.13,
+      "gemini-cli": 0.0
+    },
+    {
+      "date": "2026-12-08",
+      "claude-code": 14.02,
+      "codex": 1.9,
+      "antigravity": 1.74,
+      "cursor": 0.0,
+      "gemini-cli": 0.31
+    }
+  ],
+  "model_roles": [
+    {
+      "name": "Claude Opus 5.5",
+      "family": "claude-code",
+      "primary_agent": "claude-code",
+      "color": "#D97757",
+      "role_key": "heavy_lifter",
+      "role_title": "Heavy Lifter",
+      "tagline": "Longest deep sessions",
+      "proof": "74m avg session · 286.4h total",
+      "share": 0.2814,
+      "turns": 33420,
+      "sessions": 232,
+      "agent_hours": 286.4,
+      "avg_session_min": 74.1,
+      "tokens": 6102884310,
+      "cost_usd": 10918.4,
+      "tool_calls": 41208,
+      "tools_per_turn": 1.23,
+      "night_share": 0.118,
+      "peak_hour": 10,
+      "dna": {
+        "shell": 0.412,
+        "edit": 0.208,
+        "read": 0.322,
+        "orchestrate": 0.058
+      }
+    },
+    {
+      "name": "GPT-6.2 Astra",
+      "family": "codex",
+      "primary_agent": "codex",
+      "color": "#10A37F",
+      "role_key": "orchestrator",
+      "role_title": "Orchestrator",
+      "tagline": "Delegation & workflows",
+      "proof": "17% delegation & tasks · 402 sessions",
+      "share": 0.1702,
+      "turns": 20214,
+      "sessions": 402,
+      "agent_hours": 163.0,
+      "avg_session_min": 24.3,
+      "tokens": 2310402118,
+      "cost_usd": 2066.3,
+      "tool_calls": 21995,
+      "tools_per_turn": 1.09,
+      "night_share": 0.204,
+      "peak_hour": 22,
+      "dna": {
+        "shell": 0.388,
+        "edit": 0.132,
+        "read": 0.31,
+        "orchestrate": 0.17
+      }
+    },
+    {
+      "name": "Claude Sonnet 5.5",
+      "family": "claude-code",
+      "primary_agent": "claude-code",
+      "color": "#D97757",
+      "role_key": "code_surgeon",
+      "role_title": "Code Surgeon",
+      "tagline": "Highest direct edit share",
+      "proof": "31% direct edits · 38% read · 4% orchestrate",
+      "share": 0.1361,
+      "turns": 16164,
+      "sessions": 271,
+      "agent_hours": 112.6,
+      "avg_session_min": 24.9,
+      "tokens": 2841009402,
+      "cost_usd": 2604.88,
+      "tool_calls": 19880,
+      "tools_per_turn": 1.23,
+      "night_share": 0.071,
+      "peak_hour": 14,
+      "dna": {
+        "shell": 0.272,
+        "edit": 0.31,
+        "read": 0.378,
+        "orchestrate": 0.04
+      }
+    },
+    {
+      "name": "Gemini 4 Neon",
+      "family": "antigravity",
+      "primary_agent": "antigravity",
+      "color": "#4E8DF5",
+      "role_key": "scout",
+      "role_title": "Scout",
+      "tagline": "Read & research specialist",
+      "proof": "58% read & research · 7.3× read-to-edit",
+      "share": 0.1104,
+      "turns": 13118,
+      "sessions": 196,
+      "agent_hours": 140.2,
+      "avg_session_min": 42.9,
+      "tokens": 1784330201,
+      "cost_usd": 1011.26,
+      "tool_calls": 15402,
+      "tools_per_turn": 1.17,
+      "night_share": 0.052,
+      "peak_hour": 15,
+      "dna": {
+        "shell": 0.268,
+        "edit": 0.079,
+        "read": 0.58,
+        "orchestrate": 0.073
+      }
+    },
+    {
+      "name": "GPT-6.2 Sol",
+      "family": "codex",
+      "primary_agent": "codex",
+      "color": "#10A37F",
+      "role_key": "midnight_copilot",
+      "role_title": "Midnight Co-Pilot",
+      "tagline": "Late-night companion",
+      "proof": "34% after midnight · peak 1 AM",
+      "share": 0.0846,
+      "turns": 10052,
+      "sessions": 318,
+      "agent_hours": 71.8,
+      "avg_session_min": 13.5,
+      "tokens": 1204118003,
+      "cost_usd": 1018.42,
+      "tool_calls": 11207,
+      "tools_per_turn": 1.11,
+      "night_share": 0.341,
+      "peak_hour": 1,
+      "dna": {
+        "shell": 0.61,
+        "edit": 0.142,
+        "read": 0.226,
+        "orchestrate": 0.022
+      }
+    },
+    {
+      "name": "Cursor Composer 2",
+      "family": "cursor",
+      "primary_agent": "cursor",
+      "color": "#8B6DF6",
+      "role_key": "shell_operator",
+      "role_title": "Shell Operator",
+      "tagline": "Terminal-first execution",
+      "proof": "76% shell commands · 7,402 tool calls",
+      "share": 0.0532,
+      "turns": 6312,
+      "sessions": 158,
+      "agent_hours": 84.1,
+      "avg_session_min": 31.9,
+      "tokens": 588402117,
+      "cost_usd": 481.9,
+      "tool_calls": 7402,
+      "tools_per_turn": 1.17,
+      "night_share": 0.088,
+      "peak_hour": 16,
+      "dna": {
+        "shell": 0.762,
+        "edit": 0.118,
+        "read": 0.11,
+        "orchestrate": 0.01
+      }
+    },
+    {
+      "name": "Claude Haiku 5.5",
+      "family": "claude-code",
+      "primary_agent": "claude-code",
+      "color": "#D97757",
+      "role_key": "sprinter",
+      "role_title": "Sprinter",
+      "tagline": "Short rapid-fire sessions",
+      "proof": "6m avg session · 4,211 turns",
+      "share": 0.0354,
+      "turns": 4211,
+      "sessions": 109,
+      "agent_hours": 11.2,
+      "avg_session_min": 6.2,
+      "tokens": 312118440,
+      "cost_usd": 210.36,
+      "tool_calls": 4490,
+      "tools_per_turn": 1.07,
+      "night_share": 0.098,
+      "peak_hour": 11,
+      "dna": {
+        "shell": 0.502,
+        "edit": 0.12,
+        "read": 0.36,
+        "orchestrate": 0.018
+      }
+    },
+    {
+      "name": "GPT-6.1 Sol",
+      "family": "codex",
+      "primary_agent": "codex",
+      "color": "#10A37F",
+      "role_key": "sprinter",
+      "role_title": "Sprinter",
+      "tagline": "Short rapid-fire sessions",
+      "proof": "8m avg session · 2,940 turns",
+      "share": 0.0247,
+      "turns": 2940,
+      "sessions": 185,
+      "agent_hours": 24.8,
+      "avg_session_min": 8.0,
+      "tokens": 501701783,
+      "cost_usd": 333.9,
+      "tool_calls": 3005,
+      "tools_per_turn": 1.02,
+      "night_share": 0.162,
+      "peak_hour": 9,
+      "dna": {
+        "shell": 0.548,
+        "edit": 0.172,
+        "read": 0.262,
+        "orchestrate": 0.018
+      }
+    },
+    {
+      "name": "Gemini 4 Hydrogen",
+      "family": "gemini-cli",
+      "primary_agent": "gemini-cli",
+      "color": "#E8A838",
+      "role_key": "scout",
+      "role_title": "Scout",
+      "tagline": "Read & research specialist",
+      "proof": "61% read & research · 9.4× read-to-edit",
+      "share": 0.0185,
+      "turns": 2204,
+      "sessions": 64,
+      "agent_hours": 38.5,
+      "avg_session_min": 36.1,
+      "tokens": 248330912,
+      "cost_usd": 96.75,
+      "tool_calls": 2611,
+      "tools_per_turn": 1.18,
+      "night_share": 0.041,
+      "peak_hour": 13,
+      "dna": {
+        "shell": 0.28,
+        "edit": 0.065,
+        "read": 0.61,
+        "orchestrate": 0.045
+      }
+    },
+    {
+      "name": "Gemini 4 Carbon",
+      "family": "antigravity",
+      "primary_agent": "antigravity",
+      "color": "#4E8DF5",
+      "role_key": "specialist",
+      "role_title": "Specialist",
+      "tagline": "Targeted auxiliary turns",
+      "proof": "1,787 turns · 34.6h total",
+      "share": 0.015,
+      "turns": 1787,
+      "sessions": 92,
+      "agent_hours": 34.6,
+      "avg_session_min": 22.6,
+      "tokens": 423588133,
+      "cost_usd": 273.14,
+      "tool_calls": 3928,
+      "tools_per_turn": 2.2,
+      "night_share": 0.06,
+      "peak_hour": 17,
+      "dna": {
+        "shell": 0.34,
+        "edit": 0.21,
+        "read": 0.38,
+        "orchestrate": 0.07
+      }
+    },
+    {
+      "name": "Cursor Tab Agent",
+      "family": "cursor",
+      "primary_agent": "cursor",
+      "color": "#8B6DF6",
+      "role_key": "sprinter",
+      "role_title": "Sprinter",
+      "tagline": "Short rapid-fire sessions",
+      "proof": "5m avg session · 500 turns",
+      "share": 0.0042,
+      "turns": 500,
+      "sessions": 13,
+      "agent_hours": 8.7,
+      "avg_session_min": 4.8,
+      "tokens": 23000001,
+      "cost_usd": 30.17,
+      "tool_calls": 718,
+      "tools_per_turn": 1.44,
+      "night_share": 0.0,
+      "peak_hour": 20,
+      "dna": {
+        "shell": 0.31,
+        "edit": 0.44,
+        "read": 0.24,
+        "orchestrate": 0.01
+      }
+    }
+  ],
+  "daily": {
+    "2026-10-05": 0.9,
+    "2026-10-06": 1.36,
+    "2026-10-08": 1.53,
+    "2026-10-09": 2.04,
+    "2026-10-15": 1.45,
+    "2026-10-16": 1.71,
+    "2026-10-18": 1.38,
+    "2026-10-19": 2.52,
+    "2026-10-20": 3.04,
+    "2026-10-21": 2.67,
+    "2026-10-22": 3.13,
+    "2026-10-23": 3.31,
+    "2026-10-24": 1.85,
+    "2026-10-25": 1.7,
+    "2026-10-26": 2.39,
+    "2026-10-27": 3.34,
+    "2026-10-28": 2.21,
+    "2026-10-29": 4.02,
+    "2026-10-30": 3.19,
+    "2026-10-31": 2.32,
+    "2026-11-01": 2.18,
+    "2026-11-02": 4.05,
+    "2026-11-03": 2.83,
+    "2026-11-04": 3.01,
+    "2026-11-05": 5.21,
+    "2026-11-06": 5.17,
+    "2026-11-07": 2.69,
+    "2026-11-08": 3.08,
+    "2026-11-09": 4.17,
+    "2026-11-10": 2.84,
+    "2026-11-11": 3.77,
+    "2026-11-12": 4.57,
+    "2026-11-13": 3.74,
+    "2026-11-14": 2.41,
+    "2026-11-15": 3.28,
+    "2026-11-16": 5.44,
+    "2026-11-17": 5.07,
+    "2026-11-18": 3.09,
+    "2026-11-19": 10.91,
+    "2026-11-20": 4.5,
+    "2026-11-21": 2.64,
+    "2026-11-22": 2.63,
+    "2026-11-23": 5.62,
+    "2026-11-24": 5.35,
+    "2026-11-25": 3.83,
+    "2026-11-26": 5.54,
+    "2026-11-27": 6.68,
+    "2026-11-28": 3.36,
+    "2026-11-29": 3.15,
+    "2026-11-30": 7.72,
+    "2026-12-01": 4.82,
+    "2026-12-02": 5.64,
+    "2026-12-03": 8.08,
+    "2026-12-04": 6.07,
+    "2026-12-05": 3.49,
+    "2026-12-06": 2.21,
+    "2026-12-07": 5.06,
+    "2026-12-08": 4.64
+  },
+  "daily_agent": {
+    "2026-10-05": "claude-code",
+    "2026-10-06": "claude-code",
+    "2026-10-08": "claude-code",
+    "2026-10-09": "claude-code",
+    "2026-10-15": "claude-code",
+    "2026-10-16": "claude-code",
+    "2026-10-18": "claude-code",
+    "2026-10-19": "claude-code",
+    "2026-10-20": "claude-code",
+    "2026-10-21": "claude-code",
+    "2026-10-22": "claude-code",
+    "2026-10-23": "claude-code",
+    "2026-10-24": "antigravity",
+    "2026-10-25": "claude-code",
+    "2026-10-26": "claude-code",
+    "2026-10-27": "claude-code",
+    "2026-10-28": "claude-code",
+    "2026-10-29": "claude-code",
+    "2026-10-30": "claude-code",
+    "2026-10-31": "antigravity",
+    "2026-11-01": "claude-code",
+    "2026-11-02": "claude-code",
+    "2026-11-03": "antigravity",
+    "2026-11-04": "claude-code",
+    "2026-11-05": "claude-code",
+    "2026-11-06": "claude-code",
+    "2026-11-07": "antigravity",
+    "2026-11-08": "claude-code",
+    "2026-11-09": "codex",
+    "2026-11-10": "codex",
+    "2026-11-11": "codex",
+    "2026-11-12": "codex",
+    "2026-11-13": "codex",
+    "2026-11-14": "antigravity",
+    "2026-11-15": "claude-code",
+    "2026-11-16": "codex",
+    "2026-11-17": "codex",
+    "2026-11-18": "claude-code",
+    "2026-11-19": "codex",
+    "2026-11-20": "claude-code",
+    "2026-11-21": "antigravity",
+    "2026-11-22": "claude-code",
+    "2026-11-23": "claude-code",
+    "2026-11-24": "cursor",
+    "2026-11-25": "claude-code",
+    "2026-11-26": "mixed",
+    "2026-11-27": "claude-code",
+    "2026-11-28": "claude-code",
+    "2026-11-29": "claude-code",
+    "2026-11-30": "claude-code",
+    "2026-12-01": "claude-code",
+    "2026-12-02": "antigravity",
+    "2026-12-03": "claude-code",
+    "2026-12-04": "claude-code",
+    "2026-12-05": "antigravity",
+    "2026-12-06": "claude-code",
+    "2026-12-07": "claude-code",
+    "2026-12-08": "claude-code"
+  },
+  "daily_agent_days": {
+    "claude-code": 40,
+    "antigravity": 8,
+    "codex": 8,
+    "cursor": 1
+  },
+  "busiest_day": {
+    "date": "2026-11-19",
+    "hours": 10.9,
+    "prompts": 188,
+    "agent": "codex"
+  },
+  "hours": [
+    5.16,
+    3.61,
+    2.06,
+    0.86,
+    0.34,
+    0.26,
+    0.52,
+    1.89,
+    5.84,
+    11.69,
+    16.5,
+    15.81,
+    10.49,
+    11.86,
+    14.44,
+    15.13,
+    13.92,
+    11.0,
+    9.11,
+    11.86,
+    14.78,
+    15.98,
+    12.72,
+    8.77
+  ],
+  "hour_agent": [
+    "codex",
+    "codex",
+    "codex",
+    "codex",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "claude-code",
+    "codex",
+    "codex"
+  ],
+  "hour_agents": [
+    {
+      "claude-code": 9.02,
+      "codex": 13.31,
+      "antigravity": 3.81,
+      "cursor": 1.5,
+      "gemini-cli": 0.68
+    },
+    {
+      "claude-code": 14.2,
+      "codex": 18.65,
+      "antigravity": 7.5,
+      "cursor": 4.2,
+      "gemini-cli": 1.74
+    },
+    {
+      "claude-code": 13.19,
+      "codex": 17.66,
+      "antigravity": 4.57,
+      "cursor": 2.31,
+      "gemini-cli": 1.09
+    },
+    {
+      "claude-code": 7.71,
+      "codex": 15.65,
+      "antigravity": 4.66,
+      "cursor": 1.54,
+      "gemini-cli": 0.83
+    },
+    {
+      "claude-code": 5.06,
+      "codex": 5.0,
+      "antigravity": 2.65,
+      "cursor": 1.71,
+      "gemini-cli": 0.53
+    },
+    {
+      "claude-code": 5.55,
+      "codex": 4.77,
+      "antigravity": 2.7,
+      "cursor": 1.23,
+      "gemini-cli": 0.46
+    },
+    {
+      "claude-code": 6.36,
+      "codex": 3.39,
+      "antigravity": 3.36,
+      "cursor": 1.64,
+      "gemini-cli": 0.69
+    },
+    {
+      "claude-code": 8.92,
+      "codex": 4.61,
+      "antigravity": 3.54,
+      "cursor": 1.43,
+      "gemini-cli": 0.75
+    },
+    {
+      "claude-code": 13.25,
+      "codex": 7.78,
+      "antigravity": 5.41,
+      "cursor": 2.75,
+      "gemini-cli": 1.04
+    },
+    {
+      "claude-code": 21.34,
+      "codex": 13.18,
+      "antigravity": 6.51,
+      "cursor": 3.44,
+      "gemini-cli": 1.99
+    },
+    {
+      "claude-code": 27.78,
+      "codex": 15.4,
+      "antigravity": 10.01,
+      "cursor": 4.29,
+      "gemini-cli": 2.34
+    },
+    {
+      "claude-code": 22.48,
+      "codex": 16.74,
+      "antigravity": 10.17,
+      "cursor": 6.0,
+      "gemini-cli": 2.51
+    },
+    {
+      "claude-code": 15.73,
+      "codex": 11.64,
+      "antigravity": 10.04,
+      "cursor": 4.23,
+      "gemini-cli": 1.47
+    },
+    {
+      "claude-code": 17.08,
+      "codex": 12.63,
+      "antigravity": 11.0,
+      "cursor": 4.73,
+      "gemini-cli": 1.49
+    },
+    {
+      "claude-code": 21.41,
+      "codex": 13.42,
+      "antigravity": 12.14,
+      "cursor": 4.74,
+      "gemini-cli": 2.38
+    },
+    {
+      "claude-code": 22.24,
+      "codex": 10.59,
+      "antigravity": 16.78,
+      "cursor": 4.91,
+      "gemini-cli": 1.47
+    },
+    {
+      "claude-code": 20.58,
+      "codex": 9.48,
+      "antigravity": 15.79,
+      "cursor": 5.29,
+      "gemini-cli": 1.51
+    },
+    {
+      "claude-code": 15.59,
+      "codex": 11.71,
+      "antigravity": 11.89,
+      "cursor": 3.94,
+      "gemini-cli": 1.41
+    },
+    {
+      "claude-code": 14.97,
+      "codex": 10.57,
+      "antigravity": 7.23,
+      "cursor": 4.71,
+      "gemini-cli": 1.81
+    },
+    {
+      "claude-code": 21.62,
+      "codex": 10.51,
+      "antigravity": 8.26,
+      "cursor": 4.5,
+      "gemini-cli": 2.04
+    },
+    {
+      "claude-code": 22.52,
+      "codex": 16.75,
+      "antigravity": 8.61,
+      "cursor": 4.77,
+      "gemini-cli": 2.4
+    },
+    {
+      "claude-code": 22.89,
+      "codex": 14.57,
+      "antigravity": 10.75,
+      "cursor": 7.07,
+      "gemini-cli": 3.1
+    },
+    {
+      "claude-code": 17.53,
+      "codex": 19.93,
+      "antigravity": 7.76,
+      "cursor": 2.88,
+      "gemini-cli": 1.21
+    },
+    {
+      "claude-code": 13.14,
+      "codex": 16.31,
+      "antigravity": 4.98,
+      "cursor": 3.02,
+      "gemini-cli": 0.9
+    }
+  ],
+  "peak_hour": 10,
+  "peak_hour_label": "10 AM",
+  "dual_peaks": [
+    {
+      "hour": 10,
+      "label": "10 AM",
+      "hours": 16.5
+    },
+    {
+      "hour": 21,
+      "label": "9 PM",
+      "hours": 15.98
+    }
+  ],
+  "night_share": 0.056,
+  "night_agent": "codex",
+  "projects": [
+    {
+      "name": "synth-studio",
+      "hours": 241.8,
+      "sessions": 318,
+      "primary_agent": "claude-code",
+      "agents": {
+        "claude-code": 125.74,
+        "codex": 50.78,
+        "antigravity": 45.94,
+        "cursor": 19.34
+      }
+    },
+    {
+      "name": "api-gateway",
+      "hours": 188.3,
+      "sessions": 402,
+      "primary_agent": "codex",
+      "agents": {
+        "codex": 109.21,
+        "claude-code": 56.49,
+        "gemini-cli": 13.18,
+        "cursor": 9.42
+      }
+    },
+    {
+      "name": "shader-lab",
+      "hours": 132.6,
+      "sessions": 151,
+      "primary_agent": "antigravity",
+      "agents": {
+        "antigravity": 72.93,
+        "claude-code": 35.8,
+        "cursor": 23.87
+      }
+    },
+    {
+      "name": "docs-engine",
+      "hours": 96.4,
+      "sessions": 209,
+      "primary_agent": "claude-code",
+      "agents": {
+        "claude-code": 45.31,
+        "codex": 31.81,
+        "gemini-cli": 19.28
+      }
+    },
+    {
+      "name": "cli-kit",
+      "hours": 71.9,
+      "sessions": 266,
+      "primary_agent": "codex",
+      "agents": {
+        "codex": 31.64,
+        "cursor": 22.29,
+        "claude-code": 17.98
+      }
+    },
+    {
+      "name": "dotfiles",
+      "hours": 22.7,
+      "sessions": 517,
+      "primary_agent": "claude-code",
+      "agents": {
+        "claude-code": 13.85,
+        "codex": 6.58,
+        "gemini-cli": 2.27
+      }
+    }
+  ],
+  "most_returned_project": {
+    "name": "dotfiles",
+    "hours": 22.7,
+    "sessions": 517,
+    "primary_agent": "claude-code"
+  },
+  "longest_focus": {
+    "hours": 9.4,
+    "start": "2026-11-19T11:05",
+    "end": "2026-11-19T20:29",
+    "prompts": 118,
+    "agents": [
+      "claude-code",
+      "codex",
+      "antigravity"
+    ],
+    "agent_counts": {
+      "claude-code": 68,
+      "codex": 36,
+      "antigravity": 14
+    },
+    "prompt_ticks": [
+      {
+        "t": 0.0,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.0016,
+        "agent": "codex"
+      },
+      {
+        "t": 0.0261,
+        "agent": "codex"
+      },
+      {
+        "t": 0.0555,
+        "agent": "antigravity"
+      },
+      {
+        "t": 0.0685,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.0722,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.0784,
+        "agent": "antigravity"
+      },
+      {
+        "t": 0.0839,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.097,
+        "agent": "antigravity"
+      },
+      {
+        "t": 0.1021,
+        "agent": "codex"
+      },
+      {
+        "t": 0.1242,
+        "agent": "codex"
+      },
+      {
+        "t": 0.1267,
+        "agent": "codex"
+      },
+      {
+        "t": 0.1302,
+        "agent": "codex"
+      },
+      {
+        "t": 0.1365,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.1392,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.1466,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.1678,
+        "agent": "codex"
+      },
+      {
+        "t": 0.1764,
+        "agent": "codex"
+      },
+      {
+        "t": 0.1818,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.2008,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.2017,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.2081,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.2378,
+        "agent": "codex"
+      },
+      {
+        "t": 0.2454,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.273,
+        "agent": "antigravity"
+      },
+      {
+        "t": 0.276,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.2793,
+        "agent": "antigravity"
+      },
+      {
+        "t": 0.2835,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.2992,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.3047,
+        "agent": "codex"
+      },
+      {
+        "t": 0.3169,
+        "agent": "codex"
+      },
+      {
+        "t": 0.3224,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.3465,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.3468,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.3481,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.3542,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.3589,
+        "agent": "codex"
+      },
+      {
+        "t": 0.3666,
+        "agent": "antigravity"
+      },
+      {
+        "t": 0.3676,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.3697,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.3712,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.3722,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.4701,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.4726,
+        "agent": "codex"
+      },
+      {
+        "t": 0.4928,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.4943,
+        "agent": "codex"
+      },
+      {
+        "t": 0.5096,
+        "agent": "codex"
+      },
+      {
+        "t": 0.5287,
+        "agent": "codex"
+      },
+      {
+        "t": 0.5554,
+        "agent": "antigravity"
+      },
+      {
+        "t": 0.5707,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.5933,
+        "agent": "antigravity"
+      },
+      {
+        "t": 0.6217,
+        "agent": "antigravity"
+      },
+      {
+        "t": 0.6221,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.6309,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.6309,
+        "agent": "codex"
+      },
+      {
+        "t": 0.6524,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.6624,
+        "agent": "codex"
+      },
+      {
+        "t": 0.6685,
+        "agent": "codex"
+      },
+      {
+        "t": 0.6689,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.6753,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.6776,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.6817,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.691,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.6933,
+        "agent": "codex"
+      },
+      {
+        "t": 0.6967,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.7053,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.7061,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.7175,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.7409,
+        "agent": "antigravity"
+      },
+      {
+        "t": 0.7553,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.7651,
+        "agent": "codex"
+      },
+      {
+        "t": 0.7708,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.7708,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.7989,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.8034,
+        "agent": "codex"
+      },
+      {
+        "t": 0.807,
+        "agent": "codex"
+      },
+      {
+        "t": 0.8157,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.8197,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.8227,
+        "agent": "antigravity"
+      },
+      {
+        "t": 0.8296,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.8359,
+        "agent": "codex"
+      },
+      {
+        "t": 0.847,
+        "agent": "codex"
+      },
+      {
+        "t": 0.8493,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.8729,
+        "agent": "codex"
+      },
+      {
+        "t": 0.8819,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.8831,
+        "agent": "codex"
+      },
+      {
+        "t": 0.8874,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.8923,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.8936,
+        "agent": "codex"
+      },
+      {
+        "t": 0.901,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.9158,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.9164,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.919,
+        "agent": "antigravity"
+      },
+      {
+        "t": 0.9338,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.945,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.9479,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.9494,
+        "agent": "codex"
+      },
+      {
+        "t": 0.9514,
+        "agent": "antigravity"
+      },
+      {
+        "t": 0.9633,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.9801,
+        "agent": "codex"
+      },
+      {
+        "t": 0.981,
+        "agent": "claude-code"
+      },
+      {
+        "t": 0.9886,
+        "agent": "codex"
+      },
+      {
+        "t": 0.9966,
+        "agent": "claude-code"
+      },
+      {
+        "t": 1.0,
+        "agent": "antigravity"
+      },
+      {
+        "t": 1.0,
+        "agent": "codex"
+      },
+      {
+        "t": 1.0,
+        "agent": "claude-code"
+      },
+      {
+        "t": 1.0,
+        "agent": "claude-code"
+      },
+      {
+        "t": 1.0,
+        "agent": "claude-code"
+      },
+      {
+        "t": 1.0,
+        "agent": "claude-code"
+      },
+      {
+        "t": 1.0,
+        "agent": "claude-code"
+      },
+      {
+        "t": 1.0,
+        "agent": "claude-code"
+      },
+      {
+        "t": 1.0,
+        "agent": "codex"
+      },
+      {
+        "t": 1.0,
+        "agent": "claude-code"
+      },
+      {
+        "t": 1.0,
+        "agent": "codex"
+      },
+      {
+        "t": 1.0,
+        "agent": "codex"
+      },
+      {
+        "t": 1.0,
+        "agent": "codex"
+      },
+      {
+        "t": 1.0,
+        "agent": "claude-code"
+      },
+      {
+        "t": 1.0,
+        "agent": "claude-code"
+      }
+    ],
+    "project": "synth-studio",
+    "first_prompt": "make the oscillators feel warmer. like 1978 warm, not 2009 plugin warm"
+  },
+  "archetype": {
+    "key": "relentless_shipper",
+    "title": "The Relentless Shipper",
+    "line": "52 straight days on the board. Momentum wasn't a phase; it was the default.",
+    "scores": {
+      "relentless_shipper": 3.714,
+      "conductor": 3.491,
+      "marathoner": 2.089,
+      "polyglot": 1.426,
+      "terminal_whisperer": 0.781,
+      "night_shift": 0.235
+    }
+  },
+  "adapter_counts": {
+    "claude-code": {
+      "events": 371592,
+      "prompts": 1384,
+      "turns": 61240,
+      "tools": 72918
+    },
+    "codex": {
+      "events": 205026,
+      "prompts": 1122,
+      "turns": 33610,
+      "tools": 36207
+    },
+    "antigravity": {
+      "events": 91356,
+      "prompts": 642,
+      "turns": 14905,
+      "tools": 19330
+    },
+    "cursor": {
+      "events": 42081,
+      "prompts": 403,
+      "turns": 6812,
+      "tools": 8120
+    },
+    "gemini-cli": {
+      "events": 13578,
+      "prompts": 118,
+      "turns": 2204,
+      "tools": 2611
+    }
+  }
+}

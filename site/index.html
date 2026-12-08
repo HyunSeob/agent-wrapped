@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent Wrapped 2026</title>
+<meta name="description" content="Reads local logs from 22 coding agents and builds 10 interactive story cards plus a collectible archetype print. Runs on your machine with Python 3; nothing is uploaded.">
+<meta name="site-url" content="https://agentwrapped.pages.dev">
+<link rel="canonical" href="https://agentwrapped.pages.dev/">
+<meta name="theme-color" content="#0E0E0D">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Agent Wrapped">
+<meta property="og:title" content="Your 2026 across every coding agent.">
+<meta property="og:description" content="Reads local logs from 22 coding agents and builds 10 interactive story cards plus a collectible archetype print. Runs on your machine with Python 3; nothing is uploaded.">
+<meta property="og:url" content="https://agentwrapped.pages.dev/">
+<meta property="og:image" content="https://agentwrapped.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Agent Wrapped 2026: three sample cards fanned out, the Conductor archetype print between a model-roles card and a 24-hour clock card.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your 2026 across every coding agent.">
+<meta name="twitter:description" content="10 story cards and a collectible print, built from your local coding-agent logs. Runs on your machine with Python 3.">
+<meta name="twitter:image" content="https://agentwrapped.pages.dev/og.png">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E0E0D'/%3E%3Crect x='5' y='7' width='15' height='5' rx='1.5' fill='%23D97757'/%3E%3Crect x='9' y='13.5' width='18' height='5' rx='1.5' fill='%2310A37F'/%3E%3Crect x='12' y='20' width='11' height='5' rx='1.5' fill='%234E8DF5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0E0E0D;
+  --raised: #181716;
+  --paper: #F3EEE6;
+  --dim: rgba(243, 238, 230, .66);
+  --faint: rgba(243, 238, 230, .44);
+  --line: rgba(243, 238, 230, .11);
+  --line-2: rgba(243, 238, 230, .24);
+  --sans: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --gutter: clamp(16px, 4vw, 56px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--paper);
+  font: 400 16px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden; overflow-x: clip;
+}
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-2); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-color: currentColor; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+img { display: block; max-width: 100%; height: auto; }
+:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+code, pre { font-family: var(--mono); }
+ol, ul { list-style: none; }
+
+.wrap { width: 100%; max-width: calc(1240px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+
+/* ── Hero ──────────────────────────────────────────────── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding-top: clamp(14px, 2.6vh, 26px);
+  animation: riseIn .5s cubic-bezier(.16, 1, .3, 1) both;
+}
+.mark {
+  display: inline-block;
+  font: 500 14px/1.3 var(--sans);
+  color: var(--dim);
+  text-decoration: none;
+}
+.mark b { color: var(--paper); font-weight: 600; }
+.gh-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  font: 500 13px/1 var(--sans);
+  color: var(--paper);
+  text-decoration: none;
+  transition: box-shadow .2s ease, background .2s ease, transform .18s cubic-bezier(.16, 1, .3, 1);
+}
+.gh-pill:hover {
+  background: #201F1D;
+  box-shadow: inset 0 0 0 1px rgba(243, 238, 230, .38);
+  transform: translateY(-1px);
+}
+.gh-pill svg { display: block; flex: none; }
+.gh-pill .gh-sep { width: 1px; height: 12px; background: var(--line-2); margin: 0 1px; }
+.gh-pill .gh-star { color: var(--dim); transition: color .2s ease, transform .24s cubic-bezier(.16, 1, .3, 1); }
+.gh-pill:hover .gh-star { color: #E8A838; transform: scale(1.14) rotate(-8deg); }
+.gh-pill .gh-count { font: 500 12px/1 var(--mono); color: var(--dim); }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 24px clamp(28px, 4.5vw, 64px);
+  padding-top: clamp(18px, 3.4vh, 40px);
+}
+h1 {
+  font: 600 clamp(34px, 4.7vw, 62px)/1.02 var(--sans);
+  letter-spacing: -.034em;
+  text-wrap: balance;
+}
+.lede {
+  margin-top: clamp(12px, 2.2vh, 20px);
+  max-width: 31em;
+  font-size: clamp(15.5px, 1.3vw, 18px); line-height: 1.5;
+  color: var(--dim);
+}
+
+.run {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: clamp(16px, 3vh, 28px);
+  padding: 6px 6px 6px 16px;
+  background: var(--raised);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: box-shadow .22s ease, background .22s ease;
+}
+.run:hover, .run:focus-within { box-shadow: inset 0 0 0 1px rgba(243, 238, 230, .42), 0 8px 28px rgba(0, 0, 0, .35); }
+.cmd {
+  flex: 1 1 auto; min-width: 0;
+  padding: 8px 0;
+  font-size: 13px; line-height: 1.5;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.cmd .p { color: var(--faint); user-select: none; -webkit-user-select: none; }
+.copy {
+  flex: none;
+  min-width: 76px; min-height: 40px; padding: 0 16px;
+  border-radius: 6px;
+  background: var(--paper); color: var(--bg);
+  font: 600 14px/1 var(--sans);
+  transition: background .16s ease, transform .14s cubic-bezier(.16, 1, .3, 1);
+}
+.copy:hover { background: #fff; }
+.copy:active { transform: scale(.96); }
+.copy.is-copied { background: #E4F5EC; color: #0B3A26; }
+.facts { margin-top: 12px; font: 400 12.5px/1.5 var(--mono); color: var(--dim); }
+.links { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 6px; font-size: 14.5px; line-height: 2; }
+
+/* Three sample cards, fanned. Positions are percentages of the spread's own width. */
+.spread { position: relative; width: 100%; aspect-ratio: 100 / 87; }
+.spread a {
+  position: absolute;
+  display: block;
+  border-radius: clamp(6px, 1vw, 12px);
+  overflow: hidden;
+  background: #191817;
+  box-shadow: 0 0 0 1px rgba(243, 238, 230, .16), 0 28px 60px rgba(0, 0, 0, .6), 0 6px 16px rgba(0, 0, 0, .4);
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0) rotate(calc(var(--r, 0deg) + var(--pr, 0deg)));
+  transition: transform .36s cubic-bezier(.16, 1, .3, 1), box-shadow .24s ease;
+  will-change: transform;
+}
+.spread img { width: 100%; }
+.spread .s-left   { width: 41%; left: 3.5%;  top: 8%; --r: -6deg; --fan-x: 34%; --fan-y: 5%; animation: cardFan .88s cubic-bezier(.16, 1, .3, 1) .14s backwards; }
+.spread .s-right  { width: 41%; left: 55.5%; top: 8%; --r: 6deg;  --fan-x: -34%; --fan-y: 5%; animation: cardFan .88s cubic-bezier(.16, 1, .3, 1) .20s backwards; }
+.spread .s-centre { width: 48%; left: 26%;   top: 1%; z-index: 1; animation: cardRise .74s cubic-bezier(.16, 1, .3, 1) .04s backwards; }
+.spread a:hover, .spread a:focus-visible {
+  z-index: 3;
+  transform: translate3d(var(--px, 0px), calc(var(--py, 0px) - 10px), 0) rotate(calc(var(--r, 0deg) * .35)) scale(1.025);
+  box-shadow: 0 0 0 1px rgba(243, 238, 230, .32), 0 36px 72px rgba(0, 0, 0, .72), 0 10px 22px rgba(0, 0, 0, .48);
+}
+.spread-note { margin-top: 10px; text-align: center; font: 400 11.5px/1.4 var(--mono); color: rgba(243, 238, 230, .56); animation: riseIn .6s cubic-bezier(.16, 1, .3, 1) .42s backwards; }
+
+/* ── Entrance & scroll motion ──────────────────────────── */
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes cardRise {
+  from { opacity: 0; transform: translateY(22px) scale(.95); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes cardFan {
+  from { opacity: 0; transform: translate3d(var(--fan-x, 0%), var(--fan-y, 4%), 0) rotate(0deg) scale(.92); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) rotate(var(--r, 0deg)) scale(1); }
+}
+@keyframes lbIn {
+  from { opacity: 0; transform: scale(.985); }
+  to   { opacity: 1; transform: none; }
+}
+.pitch > h1    { animation: riseIn .62s cubic-bezier(.16, 1, .3, 1) .04s backwards; }
+.pitch > .lede { animation: riseIn .62s cubic-bezier(.16, 1, .3, 1) .11s backwards; }
+.pitch > .run  { animation: riseIn .62s cubic-bezier(.16, 1, .3, 1) .18s backwards; }
+.pitch > .facts { animation: riseIn .56s cubic-bezier(.16, 1, .3, 1) .24s backwards; }
+.pitch > .links { animation: riseIn .56s cubic-bezier(.16, 1, .3, 1) .29s backwards; }
+
+.js-anim [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px) scale(.985);
+  transition: opacity .56s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms), transform .64s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms);
+}
+.js-anim [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* ── Sections ──────────────────────────────────────────── */
+.sec { padding-top: clamp(52px, 9vh, 100px); }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 32px; }
+h2 { font: 600 clamp(22px, 2.5vw, 31px)/1.12 var(--sans); letter-spacing: -.022em; }
+.sec-head p { font-size: 14.5px; color: var(--dim); }
+
+.cards {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(22px, 3vw, 34px) clamp(10px, 1.6vw, 20px);
+  margin-top: clamp(18px, 3vh, 28px);
+}
+.shot, .print-link { display: block; text-decoration: none; }
+.frame {
+  display: block;
+  aspect-ratio: 9 / 16;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #191817;
+  box-shadow: 0 0 0 1px var(--line);
+  transition: transform .22s cubic-bezier(.16, 1, .3, 1), box-shadow .2s;
+}
+.frame img { width: 100%; height: 100%; object-fit: cover; transition: transform .36s cubic-bezier(.16, 1, .3, 1); }
+.shot:hover .frame { transform: translateY(-6px); box-shadow: 0 0 0 1px var(--line-2), 0 20px 38px rgba(0, 0, 0, .56); }
+.shot:hover .frame img { transform: scale(1.018); }
+.cap { display: block; margin-top: 10px; font-size: 14px; line-height: 1.35; }
+.cap i { font: 400 12px/1 var(--mono); font-style: normal; color: var(--faint); }
+
+.prints {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 34px) clamp(12px, 1.8vw, 22px);
+  margin-top: clamp(20px, 3.4vh, 32px);
+}
+/* One print, cut out of its card-09 screenshot. --px/--py/--pw/--ph are the print's box as
+   fractions of the PNG; build_site.py measures them and rewrites the block below. */
+.print {
+  --px: .0815; --py: .1646; --pw: .8370; --ph: .6594;
+  position: relative; display: block; overflow: hidden;
+  aspect-ratio: 5 / 7;
+  aspect-ratio: calc(var(--pw) * 9) / calc(var(--ph) * 16);
+  border-radius: 3.1% / 2.2%;
+  background: #EDE6D8;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .4);
+  transition: transform .22s cubic-bezier(.16, 1, .3, 1);
+}
+.print img {
+  position: absolute; max-width: none;
+  width: calc(100% / var(--pw)); height: calc(100% / var(--ph));
+  left: calc(-100% * var(--px) / var(--pw)); top: calc(-100% * var(--py) / var(--ph));
+}
+/* print-crop:start (written by site/build_site.py) */
+.print[data-arch="conductor"] { --px: 0.0815; --py: 0.1646; --pw: 0.8370; --ph: 0.6594; }
+.print[data-arch="polyglot"] { --px: 0.0815; --py: 0.1646; --pw: 0.8370; --ph: 0.6594; }
+.print[data-arch="night_shift"] { --px: 0.0815; --py: 0.1646; --pw: 0.8370; --ph: 0.6594; }
+.print[data-arch="marathoner"] { --px: 0.0815; --py: 0.1646; --pw: 0.8370; --ph: 0.6594; }
+.print[data-arch="terminal_whisperer"] { --px: 0.0815; --py: 0.1646; --pw: 0.8370; --ph: 0.6594; }
+.print[data-arch="relentless_shipper"] { --px: 0.0815; --py: 0.1646; --pw: 0.8370; --ph: 0.6594; }
+/* print-crop:end */
+.print-link:hover .print { transform: translateY(-6px) rotate(-1.1deg); box-shadow: 0 26px 46px rgba(0, 0, 0, .66), 0 4px 10px rgba(0, 0, 0, .45); }
+.print-link .cap { margin-top: 14px; font-weight: 600; font-size: 15px; }
+.print-link small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.4; color: var(--dim); }
+
+/* ── Details ───────────────────────────────────────────── */
+.about {
+  display: grid; grid-template-columns: minmax(0, 5.5fr) minmax(0, 5.5fr);
+  gap: 28px clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+.about > div > p { margin-top: 14px; max-width: 36em; color: var(--dim); font-size: 15.5px; }
+.about code, .reads code { font-size: .88em; color: var(--paper); overflow-wrap: anywhere; }
+.about .run { margin-top: 20px; }
+
+details { border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 15px 0;
+  font: 600 16px/1.3 var(--sans);
+  cursor: pointer; list-style: none;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font: 400 20px/1 var(--mono); color: var(--dim); transition: transform .22s cubic-bezier(.16, 1, .3, 1), color .2s; }
+details[open] summary::after { content: "+"; transform: rotate(45deg); color: var(--paper); }
+details[open] .d-body { animation: riseIn .28s cubic-bezier(.16, 1, .3, 1); }
+.d-body { padding-bottom: 20px; }
+.d-body p { margin-top: 16px; color: var(--dim); font-size: 15px; }
+
+.reads li {
+  display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 4px 16px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14.5px;
+}
+.reads li:first-child { border-top: 0; padding-top: 0; }
+.reads .who { display: flex; align-items: baseline; gap: 8px; font-weight: 600; }
+.reads .who i { flex: none; width: 9px; height: 9px; border-radius: 2px; background: var(--c); transform: translateY(-1px); }
+.reads code { display: block; font-size: 13px; line-height: 1.6; }
+.reads small { display: block; margin-top: 3px; font-size: 13.5px; color: var(--dim); }
+
+.src {
+  padding: 14px 16px;
+  background: var(--raised);
+  border-radius: 8px;
+  font-size: 13px; line-height: 1.65;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.src .p { color: var(--faint); user-select: none; -webkit-user-select: none; }
+.src-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 12px; font-size: 14.5px; }
+
+footer {
+  margin-top: clamp(40px, 7vh, 72px);
+  padding: 20px 0 32px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px; line-height: 1.55; color: var(--dim);
+  display: flex; flex-direction: column; gap: 8px;
+}
+footer .foot-gh { color: rgba(243, 238, 230, .78); }
+footer .foot-gh a { color: var(--paper); text-decoration-color: var(--line-2); }
+footer .foot-gh a:hover { text-decoration-color: currentColor; }
+
+/* ── Demo lightbox ─────────────────────────────────────── */
+dialog.lightbox {
+  position: fixed; inset: 0;
+  width: 100vw; height: 100vh; height: 100dvh;
+  max-width: none; max-height: none;
+  border: 0; padding: 0;
+  background: #090908; color: var(--paper);
+}
+dialog.lightbox[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); animation: lbIn .24s cubic-bezier(.16, 1, .3, 1); }
+dialog.lightbox::backdrop { background: #090908; }
+.lb-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 6px 6px 6px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px; color: var(--dim);
+}
+.lb-bar .lb-right { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+.lb-close {
+  display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 6px;
+  font: 400 26px/1 var(--sans); color: var(--paper);
+}
+.lb-close:hover { background: var(--line); }
+.lightbox iframe { display: block; width: 100%; height: 100%; border: 0; background: #090908; }
+
+/* ── Narrower screens ──────────────────────────────────── */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .pitch { max-width: 600px; }
+  .spread-box { width: 100%; max-width: 520px; margin: 0 auto; }
+  .prints { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .about { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .mark { font-size: 13px; }
+  .run { flex-wrap: wrap; padding: 10px 12px 12px; }
+  .cmd { flex-basis: 100%; padding: 0 0 2px; font-size: 13px; }
+  .copy { flex: 1 1 auto; min-height: 42px; }
+  .facts { margin-top: 10px; font-size: 11.5px; }
+  .links { gap: 0 16px; font-size: 14px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prints { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cap { font-size: 13.5px; }
+  .reads li { grid-template-columns: minmax(0, 1fr); }
+  .lb-bar .lb-what span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js-anim [data-reveal] { opacity: 1 !important; transform: none !important; }
+}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <header class="topbar">
+    <a class="mark" href="./"><b>Agent Wrapped</b> 2026</a>
+    <a class="gh-pill" href="https://github.com/HyunSeob/agent-wrapped" target="_blank" rel="noopener" aria-label="Star Agent Wrapped on GitHub">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      <span>GitHub</span>
+      <span class="gh-sep" aria-hidden="true"></span>
+      <svg class="gh-star" width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
+      <span class="gh-label">Star</span>
+      <span class="gh-count" id="gh-stars" hidden></span>
+    </a>
+  </header>
+
+  <section class="hero">
+    <div class="pitch">
+      <h1>Your 2026 across every coding agent.</h1>
+      <p class="lede">Reads local logs from 22 coding agents and builds 10 interactive story cards plus a collectible archetype print — locally, nothing uploaded.</p>
+
+      <div class="run">
+        <pre class="cmd"><span class="p">$ </span>curl -fsSL https://agentwrapped.pages.dev/run.sh | sh</pre>
+        <button class="copy" type="button" data-label="Copy" data-copy="curl -fsSL https://agentwrapped.pages.dev/run.sh | sh" aria-label="Copy the run command">Copy</button>
+      </div>
+      <p class="facts">macOS / Linux · Python 3 stdlib · 0 bytes uploaded</p>
+      <p class="links">
+        <a href="./run.sh">Read run.sh</a>
+        <a href="#files-read">Which files does it read?</a>
+        <a href="./demo.html" data-demo>Play full 10-card demo →</a>
+      </p>
+    </div>
+
+    <div class="spread-box">
+      <div class="spread">
+        <a class="s-left" href="./demo.html?card=roles" data-demo><img src="./previews/card-04-roles.png" width="540" height="960" alt="Sample card 04: what each model did, with a tool-call bar per model"></a>
+        <a class="s-right" href="./demo.html?card=clock" data-demo><img src="./previews/card-06-clock.png" width="540" height="960" alt="Sample card 06: a 24-hour clock with agent runtime stacked by agent"></a>
+        <a class="s-centre" href="./demo.html?card=arch&amp;arch=conductor" data-demo><img src="./previews/arch-conductor.png" width="540" height="960" fetchpriority="high" alt="Sample card 09: The Conductor archetype print"></a>
+      </div>
+      <p class="spread-note">Sample data · open any card to play it</p>
+    </div>
+  </section>
+
+  <section class="sec" id="cards" aria-labelledby="cards-h">
+    <div class="sec-head">
+      <h2 id="cards-h">All 10 cards, at a glance</h2>
+      <p>Rendered from synthetic sample data. Each card opens in the demo.</p>
+    </div>
+    <ol class="cards">
+      <li><a class="shot" href="./demo.html?card=open" data-demo><span class="frame"><img src="./previews/card-01-open.png" width="540" height="960" loading="lazy" decoding="async" alt="Sample card 01: the year as a dot matrix coloured by agent share, with a table of contents"></span><span class="cap"><i>01 ·</i> Opening</span></a></li>
+      <li><a class="shot" href="./demo.html?card=hours" data-demo><span class="frame"><img src="./previews/card-02-hours.png" width="540" height="960" loading="lazy" decoding="async" alt="Sample card 02: your desk hours against combined agent runtime"></span><span class="cap"><i>02 ·</i> Your time vs. agent time</span></a></li>
+      <li><a class="shot" href="./demo.html?card=roster" data-demo><span class="frame"><img src="./previews/card-03-roster.png" width="540" height="960" loading="lazy" decoding="async" alt="Sample card 03: agent-hours per day stacked by agent"></span><span class="cap"><i>03 ·</i> Agent shift timeline</span></a></li>
+      <li><a class="shot" href="./demo.html?card=roles" data-demo><span class="frame"><img src="./previews/card-04-roles.png" width="540" height="960" loading="lazy" decoding="async" alt="Sample card 04: a role and tool-call bar for each model"></span><span class="cap"><i>04 ·</i> What each model did</span></a></li>
+      <li><a class="shot" href="./demo.html?card=heat" data-demo><span class="frame"><img src="./previews/card-05-heat.png" width="540" height="960" loading="lazy" decoding="async" alt="Sample card 05: a wall calendar tinted by each day's lead agent"></span><span class="cap"><i>05 ·</i> Streak calendar</span></a></li>
+      <li><a class="shot" href="./demo.html?card=clock" data-demo><span class="frame"><img src="./previews/card-06-clock.png" width="540" height="960" loading="lazy" decoding="async" alt="Sample card 06: a 24-hour dial with agent runtime stacked by agent"></span><span class="cap"><i>06 ·</i> 24-hour stacked clock</span></a></li>
+      <li><a class="shot" href="./demo.html?card=projects" data-demo><span class="frame"><img src="./previews/card-07-projects.png" width="540" height="960" loading="lazy" decoding="async" alt="Sample card 07: top projects with per-agent contribution bars"></span><span class="cap"><i>07 ·</i> Workspaces</span></a></li>
+      <li><a class="shot" href="./demo.html?card=sitting" data-demo><span class="frame"><img src="./previews/card-08-sitting.png" width="540" height="960" loading="lazy" decoding="async" alt="Sample card 08: the longest uninterrupted sitting and its opening prompt"></span><span class="cap"><i>08 ·</i> Longest sitting</span></a></li>
+      <li><a class="shot" href="./demo.html?card=arch" data-demo><span class="frame"><img src="./previews/card-09-arch.png" width="540" height="960" loading="lazy" decoding="async" alt="Sample card 09: the archetype print for the sample year"></span><span class="cap"><i>09 ·</i> Collectible archetype</span></a></li>
+      <li><a class="shot" href="./demo.html?card=summary" data-demo><span class="frame"><img src="./previews/card-10-summary.png" width="540" height="960" loading="lazy" decoding="async" alt="Sample card 10: the poster studio with PNG download"></span><span class="cap"><i>10 ·</i> Shareable poster</span></a></li>
+    </ol>
+  </section>
+
+  <section class="sec" id="prints" aria-labelledby="prints-h">
+    <div class="sec-head">
+      <h2 id="prints-h">Six collectible prints you can earn</h2>
+      <p>Card 09 scores your year six ways and prints the winner. Open a print to flip it.</p>
+    </div>
+    <ul class="prints">
+      <li><a class="print-link" href="./demo.html?card=arch&amp;arch=conductor" data-demo><span class="print" data-arch="conductor"><img src="./previews/arch-conductor.png" width="540" height="960" loading="lazy" decoding="async" alt="The Conductor print, sample render"></span><span class="cap">The Conductor</span><small>Many sessions running at once</small></a></li>
+      <li><a class="print-link" href="./demo.html?card=arch&amp;arch=polyglot" data-demo><span class="print" data-arch="polyglot"><img src="./previews/arch-polyglot.png" width="540" height="960" loading="lazy" decoding="async" alt="The Polyglot print, sample render"></span><span class="cap">The Polyglot</span><small>Work spread across several agents</small></a></li>
+      <li><a class="print-link" href="./demo.html?card=arch&amp;arch=night_shift" data-demo><span class="print" data-arch="night_shift"><img src="./previews/arch-night_shift.png" width="540" height="960" loading="lazy" decoding="async" alt="The Night Shift print, sample render"></span><span class="cap">The Night Shift</span><small>Hours logged after midnight</small></a></li>
+      <li><a class="print-link" href="./demo.html?card=arch&amp;arch=marathoner" data-demo><span class="print" data-arch="marathoner"><img src="./previews/arch-marathoner.png" width="540" height="960" loading="lazy" decoding="async" alt="The Marathoner print, sample render"></span><span class="cap">The Marathoner</span><small>One very long sitting</small></a></li>
+      <li><a class="print-link" href="./demo.html?card=arch&amp;arch=terminal_whisperer" data-demo><span class="print" data-arch="terminal_whisperer"><img src="./previews/arch-terminal_whisperer.png" width="540" height="960" loading="lazy" decoding="async" alt="The Terminal Whisperer print, sample render"></span><span class="cap">The Terminal Whisperer</span><small>Shell-heavy tool calls</small></a></li>
+      <li><a class="print-link" href="./demo.html?card=arch&amp;arch=relentless_shipper" data-demo><span class="print" data-arch="relentless_shipper"><img src="./previews/arch-relentless_shipper.png" width="540" height="960" loading="lazy" decoding="async" alt="The Relentless Shipper print, sample render"></span><span class="cap">The Relentless Shipper</span><small>A long unbroken daily streak</small></a></li>
+    </ul>
+  </section>
+
+  <section class="sec about" id="details" aria-labelledby="details-h">
+    <div>
+      <h2 id="details-h">What it leaves on your machine</h2>
+      <p>The runner downloads the script bundle to a temp folder, reads your logs, writes one offline HTML story and one JSON file to <code>~/Desktop/agent-wrapped-2026</code>, and opens it. Card 08 shows the opening prompt of your longest sitting; use its Hide text button before you take screenshots.</p>
+      <div class="run">
+        <pre class="cmd"><span class="p">$ </span>curl -fsSL https://agentwrapped.pages.dev/run.sh | sh</pre>
+        <button class="copy" type="button" data-label="Copy" data-copy="curl -fsSL https://agentwrapped.pages.dev/run.sh | sh" aria-label="Copy the run command">Copy</button>
+      </div>
+    </div>
+
+    <div>
+      <details id="files-read">
+        <summary><span>Which files does it read? (<span id="agent-count">22</span> agents)</span></summary>
+        <div class="d-body">
+          <ul class="reads" id="agents-read"></ul>
+          <p>Files are opened read-only, and an agent you don't use is skipped. The JSON keeps timestamps, model names, token counts, tool names and project folder names, plus that one opening prompt. The scripts make no network requests; the only download is the bundle itself.</p>
+          <p>When you open the story, the HTML asks Google Fonts for its typefaces. Your numbers stay inside the file, and without a connection it falls back to system fonts.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Run from source instead</summary>
+        <div class="d-body">
+          <pre class="src"><span class="p">$ </span>curl -fsSLO https://agentwrapped.pages.dev/agent-wrapped.tar.gz
+<span class="p">$ </span>tar -xzf agent-wrapped.tar.gz
+<span class="p">$ </span>cd agent-wrapped
+<span class="p">$ </span>python3 run.py --year 2026 --open</pre>
+          <div class="src-row">
+            <button class="copy" type="button" data-label="Copy commands" data-copy="curl -fsSLO https://agentwrapped.pages.dev/agent-wrapped.tar.gz
+tar -xzf agent-wrapped.tar.gz
+cd agent-wrapped
+python3 run.py --year 2026 --open">Copy commands</button>
+            <a href="./agent-wrapped.tar.gz">Bundle</a>
+            <a href="./agent-wrapped.tar.gz.sha256">SHA-256</a>
+            <a href="https://github.com/HyunSeob/agent-wrapped" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+          <p>This is the same bundle <code>run.sh</code> downloads: <code>run.py</code>, <code>scripts/</code> and <code>template/</code>, Python standard library only. Run this way, the story and JSON land in <code>dist/</code> inside that folder.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <p class="foot-gh">Every line of the extractor is open source (MIT). If your 2026 story brought back a good memory, <a href="https://github.com/HyunSeob/agent-wrapped" target="_blank" rel="noopener">leave a star on GitHub ↗</a></p>
+    <p>Independent open-source project, not affiliated with Anthropic, OpenAI, Google, or Cursor. Every card shown here is rendered from synthetic sample data. No analytics or cookies on this site; its fonts load from Google Fonts.</p>
+  </footer>
+</main>
+
+<dialog class="lightbox" id="lightbox" aria-label="The sample story">
+  <div class="lb-bar">
+    <span class="lb-what">Sample story<span> · synthetic data · tap a card or press → to advance</span></span>
+    <span class="lb-right">
+      <a id="lb-tab" href="./demo.html" target="_blank" rel="noopener">Open in a new tab ↗</a>
+      <button class="lb-close" id="lb-close" type="button" aria-label="Close sample">×</button>
+    </span>
+  </div>
+  <iframe id="lb-frame" title="The sample story, built from synthetic data"></iframe>
+</dialog>
+
+<script>
+// What the extractor opens, one entry per adapter in scripts/adapters/.
+// To list a new adapter, append { name, color, paths: [...], note }.
+const AGENTS_READ = [
+  { name: 'Claude Code', color: '#D97757',
+    paths: ['~/.claude/projects/**/*.jsonl'],
+    note: 'Follows $CLAUDE_CONFIG_DIR if set.' },
+  { name: 'Codex', color: '#10A37F',
+    paths: ['~/.codex/sessions/**/*.jsonl', '~/.codex/archived_sessions/**/*.jsonl'],
+    note: 'Live and archived sessions; follows $CODEX_HOME if set.' },
+  { name: 'Antigravity', color: '#4E8DF5',
+    paths: ['~/.gemini/antigravity/**/transcript.jsonl', '~/.t3/userdata/providers/antigravity/**/transcript.jsonl'],
+    note: 'Standalone app and sessions run through T3 Code.' },
+  { name: 'Cursor', color: '#8B6DF6',
+    paths: ['~/.cursor/projects/**/agent-transcripts/**/*.jsonl', '~/Library/Application Support/Cursor/User/{globalStorage,workspaceStorage}/**/state.vscdb'],
+    note: 'Also checks $XDG_CONFIG_HOME/Cursor on Linux. IDE chats carry prompts, tools & projects.' },
+  { name: 'Gemini CLI', color: '#E8A838',
+    paths: ['~/.gemini/tmp/**/chats/*.{json,jsonl}'],
+    note: '' },
+  { name: 'OpenCode', color: '#36536D',
+    paths: ['~/.local/share/opencode/storage/{session,message,part}/', '~/.local/share/opencode/opencode*.db'],
+    note: 'JSON storage and SQLite v1/v2, deduplicated.' },
+  { name: 'Cline', color: '#59774E',
+    paths: ['<Editor>/User/globalStorage/saoudrizwan.claude-dev/tasks/', '~/.cline/data/sessions/'],
+    note: 'Editor extension (VS Code, Cursor, Windsurf) and CLI.' },
+  { name: 'Roo Code', color: '#A45940',
+    paths: ['<Editor>/User/globalStorage/rooveterinaryinc.roo-cline/tasks/'],
+    note: '' },
+  { name: 'Kilo Code', color: '#A47832',
+    paths: ['<Editor>/User/globalStorage/kilocode.kilo-code/tasks/', '~/.local/share/kilo/kilo*.db'],
+    note: 'Editor extension and CLI database.' },
+  { name: 'GitHub Copilot', color: '#536884',
+    paths: ['<Editor>/User/workspaceStorage/*/chatSessions/*.{json,jsonl}', '~/.copilot/session-state/*/events.jsonl'],
+    note: 'VS Code Copilot Chat and Copilot CLI.' },
+  { name: 'Amp', color: '#AD5366',
+    paths: ['~/.local/share/amp/threads/*.json'],
+    note: '' },
+  { name: 'Factory Droid', color: '#A85A29',
+    paths: ['~/.factory/sessions/**/*.jsonl'],
+    note: '' },
+  { name: 'Aider', color: '#74813D',
+    paths: ['~/.aider.chat.history.md', '<repo>/.aider.chat.history.md'],
+    note: 'Follows $AIDER_CHAT_HISTORY_FILE if set. Session timestamps & prompts.' },
+  { name: 'Pi', color: '#687D82',
+    paths: ['~/.pi/agent/sessions/**/*.jsonl'],
+    note: '' },
+  { name: 'Crush', color: '#94557D',
+    paths: ['~/.local/share/crush/projects.json → crush.db'],
+    note: 'Messages, tools & session costs (per-message tokens not logged).' },
+  { name: 'Goose', color: '#3C7872',
+    paths: ['~/.local/share/goose/sessions/sessions.db', '~/Library/Application Support/goose/sessions/sessions.db'],
+    note: '' },
+  { name: 'Qwen Code', color: '#756098',
+    paths: ['~/.qwen/projects/*/chats/*.jsonl'],
+    note: '' },
+  { name: 'Kimi CLI / Code', color: '#457D87',
+    paths: ['~/.kimi/sessions/*/*/wire.jsonl', '~/.kimi-code/sessions/*/*/agents/*/wire.jsonl'],
+    note: '' },
+  { name: 'Windsurf', color: '#427588',
+    paths: ['~/.windsurf/transcripts/*.jsonl'],
+    note: 'Hook transcripts (prompts & tools; tokens not logged).' },
+  { name: 'Zed', color: '#546A66',
+    paths: ['~/Library/Application Support/Zed/threads/threads.db', '~/.local/share/zed/threads/threads.db'],
+    note: 'Zstd-compressed threads supported on Python 3.14+.' },
+  { name: 'Grok Build', color: '#414151',
+    paths: ['~/.grok/sessions/*/*/'],
+    note: 'Follows $GROK_HOME if set. Session events, usage & subagents.' },
+  { name: 'Kiro CLI', color: '#824F76',
+    paths: ['~/.kiro/sessions/**/messages.jsonl', '~/.kiro/sessions/cli/*.jsonl', '~/Library/Application Support/kiro-cli/data.sqlite3'],
+    note: 'Follows $KIRO_HOME and $XDG_DATA_HOME/kiro-cli on Linux.' },
+];
+
+(() => {
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+  const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ── Which files does it read? ──────────────────────────
+  $('agent-count').textContent = AGENTS_READ.length;
+  $('agents-read').append(...AGENTS_READ.map(a => {
+    const li = el('li', '', `<span class="who"><i></i>${esc(a.name)}</span><div>${a.paths.map(p => `<code>${esc(p)}</code>`).join('')}${a.note ? `<small>${esc(a.note)}</small>` : ''}</div>`);
+    li.style.setProperty('--c', a.color);
+    return li;
+  }));
+  const filesRead = $('files-read');
+  const showFilesRead = () => {
+    filesRead.open = true;
+    filesRead.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+  };
+  document.querySelectorAll('a[href="#files-read"]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    history.replaceState(null, '', '#files-read');
+    showFilesRead();
+  }));
+  if (location.hash === '#files-read') showFilesRead();
+
+  // ── Live GitHub star count (quietly shown once > 0) ────
+  const starEl = $('gh-stars');
+  if (starEl && location.protocol.startsWith('http')) {
+    fetch('https://api.github.com/repos/HyunSeob/agent-wrapped', { headers: { Accept: 'application/vnd.github+json' } })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        const n = d && Number(d.stargazers_count);
+        if (n > 0) {
+          starEl.textContent = n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
+          starEl.hidden = false;
+        }
+      })
+      .catch(() => {});
+  }
+
+  // ── Copy ───────────────────────────────────────────────
+  const fallbackCopy = text => {
+    const ta = el('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } finally { ta.remove(); }
+  };
+  document.querySelectorAll('.copy').forEach(btn => btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(btn.dataset.copy); } catch (_) { fallbackCopy(btn.dataset.copy); }
+    btn.textContent = 'Copied ✓';
+    btn.classList.add('is-copied');
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { btn.textContent = btn.dataset.label; btn.classList.remove('is-copied'); }, 1600);
+  }));
+
+  // ── Subtle scroll reveals & hero spread parallax ───────
+  if (!reduceMotion()) {
+    const cards = [...document.querySelectorAll('.cards > li')];
+    const prints = [...document.querySelectorAll('.prints > li')];
+    cards.forEach((n, i) => { n.setAttribute('data-reveal', ''); n.style.setProperty('--d', `${(i % 5) * 48}ms`); });
+    prints.forEach((n, i) => { n.setAttribute('data-reveal', ''); n.style.setProperty('--d', `${(i % 6) * 48}ms`); });
+    const targets = [...cards, ...prints];
+
+    if ('IntersectionObserver' in window) {
+      document.documentElement.classList.add('js-anim');
+      const reveal = n => n.classList.add('is-in');
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(en => { if (en.isIntersecting) { reveal(en.target); io.unobserve(en.target); } });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+      targets.forEach(n => {
+        const r = n.getBoundingClientRect();
+        if (r.top < window.innerHeight * 0.96) reveal(n);
+        else io.observe(n);
+      });
+    }
+
+    // Gentle pointer parallax on the fanned 3-card hero spread (fine pointers only)
+    const spread = document.querySelector('.spread');
+    if (spread && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const layers = [
+        [spread.querySelector('.s-left'),   -8,  5, -1.2],
+        [spread.querySelector('.s-centre'),  6,  4,  0.4],
+        [spread.querySelector('.s-right'),  -8,  5,  1.2],
+      ].filter(([n]) => n);
+      let raf = 0, tx = 0, ty = 0;
+      const apply = () => {
+        raf = 0;
+        layers.forEach(([n, mx, my, mr]) => {
+          n.style.setProperty('--px', `${(tx * mx).toFixed(1)}px`);
+          n.style.setProperty('--py', `${(ty * my).toFixed(1)}px`);
+          n.style.setProperty('--pr', `${(tx * mr).toFixed(2)}deg`);
+        });
+      };
+      const hero = document.querySelector('.hero');
+      hero.addEventListener('pointermove', e => {
+        const r = hero.getBoundingClientRect();
+        tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        if (!raf) raf = requestAnimationFrame(apply);
+      });
+      hero.addEventListener('pointerleave', () => {
+        tx = 0; ty = 0;
+        if (!raf) raf = requestAnimationFrame(apply);
+      });
+    }
+  }
+
+  // ── Any [data-demo] link opens the story in a full-screen lightbox, at that card ──
+  const lightbox = $('lightbox'), frame = $('lb-frame');
+  let opener = null;
+  const closeLightbox = () => { if (lightbox.open) lightbox.close(); };
+  document.querySelectorAll('a[data-demo]').forEach(link => link.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !lightbox.showModal) return;   // new tab / plain link
+    e.preventDefault();
+    opener = link;
+    frame.src = link.getAttribute('href');
+    $('lb-tab').href = link.getAttribute('href');
+    document.documentElement.style.overflow = 'hidden';
+    lightbox.showModal();
+    $('lb-close').focus();
+  }));
+  frame.addEventListener('load', () => {
+    if (!lightbox.open) return;
+    try {   // same-origin only: let Esc close from inside the story, and give it the arrow keys
+      frame.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+      frame.contentWindow.focus();
+    } catch (_) {}
+  });
+  $('lb-close').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('close', () => {
+    frame.removeAttribute('src');
+    document.documentElement.style.overflow = '';
+    if (opener) opener.focus({ preventScroll: true });
+  });
+})();
+</script>
+</body>
+</html>

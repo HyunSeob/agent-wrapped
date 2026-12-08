@@ -1,0 +1,8 @@
+# Generated personal reports & local caches (never commit!)
+dist/
+scripts/build_ko_preview.py
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
