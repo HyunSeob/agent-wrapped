@@ -375,7 +375,7 @@ body.still .col-front::after { display: none; }
 .poster-share { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding-top: .2cqw; }
 .poster-share .share-grp { display: inline-flex; align-items: center; gap: 2.8cqw; }
 .btn-sec.recording { background: var(--clay); border-color: var(--clay); color: var(--ink); }
-.btn-text { font: 600 1.95cqw/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: .45cqw; white-space: nowrap; }
+.btn-text { font: 600 1.95cqw/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: .45cqw; white-space: nowrap; text-decoration: none; color: inherit; }
 
 </style>
 </head>
@@ -2604,7 +2604,7 @@ const DATA = /*__WRAPPED_DATA__*/null;
             <div class="poster-share">
               <div class="share-grp">
                 <button class="btn-text" id="btnCopyPng">Copy PNG</button>
-                <button class="btn-text" id="btnShareX">Post on X ↗</button>
+                <a class="btn-text" id="btnShareX" target="_blank" rel="noopener noreferrer">Post on X ↗</a>
                 <button class="btn-text" id="btnCopyText">Copy caption</button>
               </div>
               <button class="btn-text" id="btnReplay">Replay</button>
@@ -2615,6 +2615,7 @@ const DATA = /*__WRAPPED_DATA__*/null;
       mount() {
         const cv = document.getElementById('posterCanvas'), dim = document.getElementById('posterDim');
         const btnVideo = document.getElementById('btnSaveVideo');
+        const btnShareX = document.getElementById('btnShareX');
         const SHARE_URL = 'https://agentwrapped.pages.dev';
         let recording = null, lastVideoFile = null;
         const stopRec = () => {
@@ -2625,12 +2626,26 @@ const DATA = /*__WRAPPED_DATA__*/null;
           btnVideo.textContent = 'Save Video';
         };
         cleanupFns.push(stopRec);
+        const shareText = () => {
+          const parts = [
+            `My ${DATA.year} Agent Wrapped: ${ARCH.title}`,
+            '',
+            `${fmtH(T.hours_together)}h at the desk · ${fmtH(T.agent_hours)}h of agent runtime (${T.leverage}× leverage) across ${AGENTS.length} coding ${AGENTS.length === 1 ? 'agent' : 'agents'}.`,
+          ];
+          if (!hideCost && T.api_cost_usd > 0) parts[2] += ` Est. ${fmtUsd(T.api_cost_usd)} in API usage.`;
+          parts.push('', `Run yours locally (Python stdlib, 0 bytes uploaded):`, SHARE_URL);
+          return parts.join('\n');
+        };
+        const syncShareHref = () => {
+          if (btnShareX) btnShareX.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText())}`;
+        };
         const redraw = () => {
           if (!cv) return;
           stopRec();
           lastVideoFile = null;
           drawPoster(cv);
           dim.textContent = `${POSTER_SIZES[posterSize].w} × ${POSTER_SIZES[posterSize].h}`;
+          syncShareHref();
         };
         const triggerDownload = () => {
           const a = document.createElement('a');
@@ -2641,21 +2656,16 @@ const DATA = /*__WRAPPED_DATA__*/null;
         const copyCanvasPng = async () => {
           if (!navigator.clipboard || !window.ClipboardItem) return false;
           try {
-            const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
-            if (!blob) return false;
-            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-            return true;
+            const blobPromise = new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
+            try {
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
+              return true;
+            } catch (_) {
+              const blob = await blobPromise;
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+              return true;
+            }
           } catch (_) { return false; }
-        };
-        const shareText = () => {
-          const parts = [
-            `My ${DATA.year} Agent Wrapped: ${ARCH.title}`,
-            '',
-            `${fmtH(T.hours_together)}h at the desk · ${fmtH(T.agent_hours)}h of agent runtime (${T.leverage}× leverage) across ${AGENTS.length} coding ${AGENTS.length === 1 ? 'agent' : 'agents'}.`,
-          ];
-          if (!hideCost && T.api_cost_usd > 0) parts[2] += ` Est. ${fmtUsd(T.api_cost_usd)} in API usage.`;
-          parts.push('', `Run yours locally (Python stdlib, 0 bytes uploaded):`, SHARE_URL);
-          return parts.join('\n');
         };
         const flashBtn = (btn, msg) => {
           const orig = btn.dataset.orig || btn.textContent;
@@ -2746,32 +2756,17 @@ const DATA = /*__WRAPPED_DATA__*/null;
           }
           flashBtn(this, 'Copied ✓');
         });
-        document.getElementById('btnShareX').addEventListener('click', async function () {
-          const txt = shareText();
-          const isTouch = matchMedia('(pointer: coarse)').matches;
-          if (isTouch && navigator.share && navigator.canShare) {
-            try {
-              const file = lastVideoFile || await new Promise(res => cv.toBlob(b => res(b ? new File([b], `agent-wrapped-${DATA.year}-${posterMode}-${posterSize}.png`, { type: 'image/png' }) : null), 'image/png'));
-              if (file && navigator.canShare({ files: [file] })) {
-                await navigator.share({ files: [file], text: txt });
-                flashBtn(this, 'Shared ✓');
-                return;
-              }
-            } catch (e) {
-              if (e && e.name === 'AbortError') return;
-            }
-          }
-          const url = `https://x.com/intent/tweet?text=${encodeURIComponent(txt)}`;
+        btnShareX.addEventListener('click', function () {
+          syncShareHref();
           if (lastVideoFile) {
-            window.open(url, '_blank', 'noopener,noreferrer');
             flashBtn(this, 'Drop saved video on X');
             return;
           }
-          const copied = await copyCanvasPng();
-          if (!copied) triggerDownload();
-          window.open(url, '_blank', 'noopener,noreferrer');
           const pasteKey = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) ? '⌘V' : 'Ctrl+V';
-          flashBtn(this, copied ? `PNG copied · ${pasteKey} on X` : 'PNG saved · drop on X');
+          copyCanvasPng().then(copied => {
+            if (!copied) triggerDownload();
+            flashBtn(this, copied ? `PNG copied · ${pasteKey} on X` : 'PNG saved · drop on X');
+          });
         });
         document.getElementById('btnReplay').addEventListener('click', () => { stopRec(); paused = false; btnPause.textContent = 'Pause'; showCard(0); });
       }
