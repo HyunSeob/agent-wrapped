@@ -80,7 +80,12 @@ i { font-style: normal; }
   font: 600 1.8cqw/1 var(--sans); letter-spacing: .17em; text-transform: uppercase; color: var(--muted);
 }
 .hud-brand b { color: var(--fg); font-weight: 600; }
-.hud-btn { pointer-events: auto; font: inherit; letter-spacing: inherit; text-transform: uppercase; color: var(--muted); padding: 1cqw 0 1cqw 3cqw; }
+.hud-right { display: inline-flex; align-items: center; gap: 2.8cqw; pointer-events: auto; }
+.hud-cta {
+  font: 600 1.8cqw/1 var(--sans); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--fg); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: .35cqw;
+}
+.hud-btn { pointer-events: auto; font: inherit; letter-spacing: inherit; text-transform: uppercase; color: var(--muted); padding: 1cqw 0; }
 .hud-btn:hover { color: var(--fg); }
 
 .hud-foot {
@@ -372,10 +377,30 @@ body.still .col-front::after { display: none; }
   display: inline-flex; align-items: center; justify-content: center;
   font: 600 2.6cqw/1 var(--sans); white-space: nowrap;
 }
-.poster-share { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding-top: .2cqw; }
-.poster-share .share-grp { display: inline-flex; align-items: center; gap: 2.8cqw; }
+.poster-share { display: flex; align-items: center; justify-content: space-between; gap: 1.6cqw; padding-top: .2cqw; }
+.poster-share .share-grp { display: inline-flex; align-items: center; gap: 2.4cqw; flex-wrap: wrap; }
 .btn-sec.recording { background: var(--clay); border-color: var(--clay); color: var(--ink); }
-.btn-text { font: 600 1.95cqw/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: .45cqw; white-space: nowrap; text-decoration: none; color: inherit; }
+.btn-text { font: 600 1.85cqw/1 var(--sans); letter-spacing: .11em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: .45cqw; white-space: nowrap; text-decoration: none; color: inherit; }
+.share-sheet {
+  display: none; flex-direction: column; gap: 1.4cqw;
+  padding: 2.4cqw 2.8cqw; margin-bottom: 1.8cqw;
+  background: rgba(25, 24, 23, .06); border: 1px solid var(--line);
+}
+.share-sheet.open { display: flex; }
+.share-row { display: grid; grid-template-columns: 1fr auto; gap: 1.6cqw; align-items: center; }
+.share-input {
+  height: 6.8cqw; padding: 0 2.2cqw; border: 1px solid rgba(25, 24, 23, .28); background: var(--paper); color: var(--ink);
+  font: 500 2.4cqw/1 var(--mono); outline: none; min-width: 0;
+}
+.share-input:focus { border-color: var(--ink); }
+.share-go {
+  height: 6.8cqw; padding: 0 2.8cqw; background: var(--ink); color: var(--paper);
+  font: 600 2.2cqw/1 var(--sans); letter-spacing: .04em; white-space: nowrap;
+}
+.share-go:disabled { opacity: .5; cursor: wait; }
+.share-note { font: 500 1.85cqw/1.35 var(--sans); color: var(--muted); }
+.share-note a { color: var(--ink); font-family: var(--mono); text-decoration: underline; word-break: break-all; }
+.share-note.err { color: var(--clay-deep); }
 
 </style>
 </head>
@@ -387,8 +412,11 @@ body.still .col-front::after { display: none; }
     <div class="hud-top">
       <div class="bars" id="bars"></div>
       <div class="hud-row">
-        <span class="hud-brand">Agent Wrapped <b id="hudYear">2026</b></span>
-        <button class="hud-btn" id="btnPause">Pause</button>
+        <span class="hud-brand" id="hudBrand">Agent Wrapped <b id="hudYear">2026</b></span>
+        <span class="hud-right">
+          <a class="hud-cta" id="hudBuildCta" href="https://agentwrapped.pages.dev" target="_blank" rel="noopener" hidden>Build yours ↗</a>
+          <button class="hud-btn" id="btnPause">Pause</button>
+        </span>
       </div>
     </div>
 
@@ -436,7 +464,14 @@ const DATA = /*__WRAPPED_DATA__*/null;
   const barsEl = document.getElementById('bars');
   const footIdx = document.getElementById('footIdx');
   const btnPause = document.getElementById('btnPause');
+  const SHARED = window.__SHARED_STORY__ || null;
   document.getElementById('hudYear').textContent = DATA.year;
+  if (SHARED) {
+    const hb = document.getElementById('hudBrand');
+    if (hb && SHARED.handle) hb.innerHTML = `${esc(SHARED.handle)} · Agent Wrapped <b id="hudYear">${DATA.year}</b>`;
+    const cta = document.getElementById('hudBuildCta');
+    if (cta) cta.hidden = false;
+  }
 
   // ── Small utilities ────────────────────────────────────────────────
   function mulberry32(a) {
@@ -2596,6 +2631,27 @@ const DATA = /*__WRAPPED_DATA__*/null;
             </div>
           </div>
           <div class="poster-stage"><canvas class="poster-canvas" id="posterCanvas"></canvas></div>
+          ${SHARED ? `
+          <div class="poster-actions">
+            <div class="poster-btns">
+              <a class="btn-primary" href="https://agentwrapped.pages.dev" target="_blank" rel="noopener" style="text-decoration:none"><span>Build your own ${DATA.year} Wrapped</span><span class="dim">→</span></a>
+              <button class="btn-sec" id="btnSavePng">Save PNG</button>
+            </div>
+            <div class="poster-share">
+              <div class="share-grp">
+                <button class="btn-text" id="btnCopySharedUrl">Copy link</button>
+                <a class="btn-text" id="btnShareX" target="_blank" rel="noopener noreferrer">Post on X ↗</a>
+              </div>
+              <button class="btn-text" id="btnReplay">Replay</button>
+            </div>
+          </div>` : `
+          <div class="share-sheet" id="shareSheet">
+            <div class="share-row">
+              <input class="share-input" id="shareHandle" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Handle (optional, e.g. HyunSeob)">
+              <button class="share-go" id="btnPublishLink" type="button">Publish</button>
+            </div>
+            <div class="share-note" id="shareNote"></div>
+          </div>
           <div class="poster-actions">
             <div class="poster-btns">
               <button class="btn-primary" id="btnSavePng"><span>Download PNG</span><span class="dim" id="posterDim"></span></button>
@@ -2603,49 +2659,70 @@ const DATA = /*__WRAPPED_DATA__*/null;
             </div>
             <div class="poster-share">
               <div class="share-grp">
+                <button class="btn-text" id="btnOpenShare">Share link</button>
                 <button class="btn-text" id="btnCopyPng">Copy PNG</button>
                 <a class="btn-text" id="btnShareX" target="_blank" rel="noopener noreferrer">Post on X ↗</a>
                 <button class="btn-text" id="btnCopyText">Copy caption</button>
               </div>
               <button class="btn-text" id="btnReplay">Replay</button>
             </div>
-          </div>
+          </div>`}
         </div>`;
       },
       mount() {
         const cv = document.getElementById('posterCanvas'), dim = document.getElementById('posterDim');
         const btnVideo = document.getElementById('btnSaveVideo');
         const btnShareX = document.getElementById('btnShareX');
-        const SHARE_URL = 'https://agentwrapped.pages.dev';
-        let recording = null, lastVideoFile = null;
+        const SHARE_BASE = 'https://agentwrapped.pages.dev';
+        let recording = null, lastVideoFile = null, publishedUrl = SHARED ? SHARED.url : null;
         const stopRec = () => {
           if (!recording) return;
           recording.cancel();
           recording = null;
-          btnVideo.classList.remove('recording');
-          btnVideo.textContent = 'Save Video';
+          if (btnVideo) { btnVideo.classList.remove('recording'); btnVideo.textContent = 'Save Video'; }
         };
         cleanupFns.push(stopRec);
         const shareText = () => {
+          const who = SHARED && SHARED.handle ? `${SHARED.handle}'s` : 'My';
           const parts = [
-            `My ${DATA.year} Agent Wrapped: ${ARCH.title}`,
+            `${who} ${DATA.year} Agent Wrapped: ${ARCH.title}`,
             '',
             `${fmtH(T.hours_together)}h at the desk · ${fmtH(T.agent_hours)}h of agent runtime (${T.leverage}× leverage) across ${AGENTS.length} coding ${AGENTS.length === 1 ? 'agent' : 'agents'}.`,
           ];
           if (!hideCost && T.api_cost_usd > 0) parts[2] += ` Est. ${fmtUsd(T.api_cost_usd)} in API usage.`;
-          parts.push('', `Run yours locally (Python stdlib, 0 bytes uploaded):`, SHARE_URL);
+          parts.push('', publishedUrl ? 'See the full interactive story & run yours locally:' : 'Run yours locally (Python stdlib, 0 bytes uploaded):', publishedUrl || SHARE_BASE);
           return parts.join('\n');
         };
         const syncShareHref = () => {
           if (btnShareX) btnShareX.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText())}`;
+        };
+        const updateSharePrivacyNote = () => {
+          const note = document.getElementById('shareNote');
+          if (!note || note.dataset.locked) return;
+          const excl = ['no prompts'];
+          if (hideProjects) excl.push('no folder names');
+          if (hideCost) excl.push('no $');
+          note.className = 'share-note';
+          note.textContent = `Uploads summary stats only (${excl.join(', ')}) to get a /u/ link.`;
         };
         const redraw = () => {
           if (!cv) return;
           stopRec();
           lastVideoFile = null;
           drawPoster(cv);
-          dim.textContent = `${POSTER_SIZES[posterSize].w} × ${POSTER_SIZES[posterSize].h}`;
+          if (dim) dim.textContent = `${POSTER_SIZES[posterSize].w} × ${POSTER_SIZES[posterSize].h}`;
           syncShareHref();
+          updateSharePrivacyNote();
+        };
+        const copyPlainText = async txt => {
+          try { await navigator.clipboard.writeText(txt); return true; } catch (_) {
+            const ta = document.createElement('textarea');
+            ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0';
+            document.body.appendChild(ta); ta.select();
+            let ok = false;
+            try { ok = document.execCommand('copy'); } finally { ta.remove(); }
+            return ok;
+          }
         };
         const triggerDownload = () => {
           const a = document.createElement('a');
@@ -2667,12 +2744,26 @@ const DATA = /*__WRAPPED_DATA__*/null;
             }
           } catch (_) { return false; }
         };
+        const buildSanitizedShareData = () => {
+          const d = JSON.parse(JSON.stringify(DATA));
+          if (d.longest_focus) d.longest_focus.first_prompt = '';
+          if (hideCost) {
+            if (d.totals) d.totals.api_cost_usd = 0;
+            (d.agents || []).forEach(a => { a.cost_usd = 0; });
+          }
+          if (hideProjects) {
+            (d.projects || []).forEach((p, i) => { p.name = `workspace-${i + 1}`; });
+            if (d.most_returned_project) d.most_returned_project.name = 'workspace-2';
+            if (d.longest_focus) d.longest_focus.project = null;
+          }
+          return d;
+        };
         const flashBtn = (btn, msg) => {
           const orig = btn.dataset.orig || btn.textContent;
           btn.dataset.orig = orig;
           btn.textContent = msg;
           clearTimeout(btn._t);
-          btn._t = setTimeout(() => { btn.textContent = orig; }, 1800);
+          btn._t = setTimeout(() => { btn.textContent = orig; }, 2200);
         };
         redraw();
         redrawFns.push(redraw);
@@ -2685,8 +2776,14 @@ const DATA = /*__WRAPPED_DATA__*/null;
         seg('#sizeSeg .tab', 'size', v => { posterSize = v; });
         document.getElementById('togCost').addEventListener('click', function () { hideCost = !hideCost; this.classList.toggle('on', hideCost); redraw(); });
         document.getElementById('togProj').addEventListener('click', function () { hideProjects = !hideProjects; this.classList.toggle('on', hideProjects); redraw(); });
-        document.getElementById('btnSavePng').addEventListener('click', triggerDownload);
-        btnVideo.addEventListener('click', () => {
+        const btnSavePng = document.getElementById('btnSavePng');
+        if (btnSavePng) btnSavePng.addEventListener('click', triggerDownload);
+        const btnCopySharedUrl = document.getElementById('btnCopySharedUrl');
+        if (btnCopySharedUrl) btnCopySharedUrl.addEventListener('click', async function () {
+          await copyPlainText(SHARED.url);
+          flashBtn(this, 'Copied ✓');
+        });
+        if (btnVideo) btnVideo.addEventListener('click', () => {
           if (recording) { redraw(); return; }
           const pick = pickVideoMime();
           if (!pick || !cv.captureStream) { flashBtn(btnVideo, 'Unsupported'); return; }
@@ -2741,23 +2838,66 @@ const DATA = /*__WRAPPED_DATA__*/null;
           };
           raf = requestAnimationFrame(tick);
         });
-        document.getElementById('btnCopyPng').addEventListener('click', async function () {
+        const btnOpenShare = document.getElementById('btnOpenShare');
+        const shareSheet = document.getElementById('shareSheet');
+        const shareHandle = document.getElementById('shareHandle');
+        const btnPublish = document.getElementById('btnPublishLink');
+        const shareNote = document.getElementById('shareNote');
+        if (btnOpenShare && shareSheet) {
+          btnOpenShare.addEventListener('click', () => {
+            const open = shareSheet.classList.toggle('open');
+            if (open) { updateSharePrivacyNote(); if (shareHandle) shareHandle.focus(); }
+          });
+          const doPublish = async () => {
+            const h = (shareHandle ? shareHandle.value : '').trim().replace(/^@+/, '');
+            if (h && !/^[a-zA-Z0-9_-]{2,24}$/.test(h)) {
+              shareNote.className = 'share-note err';
+              shareNote.textContent = 'Use 2–24 letters, numbers, - or _ (or leave blank).';
+              return;
+            }
+            btnPublish.disabled = true;
+            btnPublish.textContent = 'Publishing…';
+            try {
+              const res = await fetch(`${SHARE_BASE}/api/share`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ handle: h, data: buildSanitizedShareData() }),
+              });
+              const out = await res.json();
+              if (!res.ok || !out.url) throw new Error(out.error || 'Publish failed');
+              publishedUrl = out.url;
+              syncShareHref();
+              await copyPlainText(out.url);
+              shareNote.dataset.locked = '1';
+              shareNote.className = 'share-note';
+              shareNote.innerHTML = `Copied ✓ <a href="${esc(out.url)}" target="_blank" rel="noopener">${esc(out.url.replace(/^https?:\/\//, ''))}</a>`;
+              btnPublish.textContent = 'Copy URL';
+              btnPublish.disabled = false;
+              btnPublish.onclick = async () => { await copyPlainText(publishedUrl); flashBtn(btnPublish, 'Copied ✓'); };
+            } catch (err) {
+              shareNote.className = 'share-note err';
+              shareNote.textContent = err.message || 'Could not publish link right now.';
+              btnPublish.textContent = 'Publish';
+              btnPublish.disabled = false;
+            }
+          };
+          if (btnPublish) btnPublish.onclick = doPublish;
+          if (shareHandle) shareHandle.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doPublish(); } });
+        }
+        const btnCopyPng = document.getElementById('btnCopyPng');
+        if (btnCopyPng) btnCopyPng.addEventListener('click', async function () {
           const ok = await copyCanvasPng();
           if (ok) flashBtn(this, 'Copied ✓');
           else { triggerDownload(); flashBtn(this, 'Saved ✓'); }
         });
-        document.getElementById('btnCopyText').addEventListener('click', async function () {
-          const txt = shareText();
-          try { await navigator.clipboard.writeText(txt); } catch (_) {
-            const ta = document.createElement('textarea');
-            ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0';
-            document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); } finally { ta.remove(); }
-          }
+        const btnCopyText = document.getElementById('btnCopyText');
+        if (btnCopyText) btnCopyText.addEventListener('click', async function () {
+          await copyPlainText(shareText());
           flashBtn(this, 'Copied ✓');
         });
-        btnShareX.addEventListener('click', function () {
+        if (btnShareX) btnShareX.addEventListener('click', function () {
           syncShareHref();
+          if (SHARED) return;
           if (lastVideoFile) {
             flashBtn(this, 'Drop saved video on X');
             return;
@@ -2847,13 +2987,14 @@ const DATA = /*__WRAPPED_DATA__*/null;
 
   // Tap left quarter = back, anywhere else = forward. Controls and the flip card keep their own taps.
   phone.addEventListener('click', e => {
-    if (e.target.closest('button, a, [data-noadvance], .bars')) return;
+    if (e.target.closest('button, a, input, textarea, [data-noadvance], .bars')) return;
     if (CARDS[curIdx].interactive) return;
     const r = phone.getBoundingClientRect();
     showCard(curIdx + ((e.clientX - r.left) < r.width * 0.24 ? -1 : 1));
   });
 
   window.addEventListener('keydown', e => {
+    if (e.target && e.target.closest('input, textarea')) return;
     if (e.key === 'ArrowRight' || e.key === 'Enter') showCard(curIdx + 1);
     else if (e.key === 'ArrowLeft') showCard(curIdx - 1);
     else if (e.key === ' ') { e.preventDefault(); togglePause(); }
