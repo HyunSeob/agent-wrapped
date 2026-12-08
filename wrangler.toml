@@ -1,0 +1,8 @@
+name = "agentwrapped"
+compatibility_date = "2026-12-08"
+pages_build_output_dir = "site"
+
+[[d1_databases]]
+binding = "STATS_DB"
+database_name = "agentwrapped-stats"
+database_id = "36f1bf16-fc46-46cc-9e32-72ac1acf7969"

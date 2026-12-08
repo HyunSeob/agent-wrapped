@@ -491,7 +491,7 @@ python3 run.py --year 2026 --open">Copy commands</button>
 
   <footer>
     <p class="foot-gh">Every line of the extractor is open source (MIT). If your 2026 story brought back a good memory, <a href="https://github.com/HyunSeob/agent-wrapped" target="_blank" rel="noopener">leave a star on GitHub ↗</a></p>
-    <p>Independent open-source project, not affiliated with Anthropic, OpenAI, Google, or Cursor. Every card shown here is rendered from synthetic sample data. No analytics or cookies on this site; its fonts load from Google Fonts.</p>
+    <p>Independent open-source project, not affiliated with Anthropic, OpenAI, Google, or Cursor. Every card shown here is rendered from synthetic sample data. Cookie-free aggregate counts (page views, button clicks, bundle downloads) are kept on this site with no personal data stored; fonts load from Google Fonts.</p>
   </footer>
 </main>
 
@@ -603,6 +603,20 @@ const AGENTS_READ = [
   }));
   if (location.hash === '#files-read') showFilesRead();
 
+  // ── Cookie-free aggregate counters (no cookies, no PII) ─
+  const track = e => {
+    if (!location.protocol.startsWith('http') || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+    const body = JSON.stringify({ e });
+    try {
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/e', new Blob([body], { type: 'application/json' }));
+      else fetch('/api/e', { method: 'POST', body, keepalive: true }).catch(() => {});
+    } catch (_) {}
+  };
+  track('pageview');
+  document.querySelectorAll('a[href*="github.com/HyunSeob/agent-wrapped"]').forEach(a =>
+    a.addEventListener('click', () => track('github_click'))
+  );
+
   // ── Live GitHub star count (quietly shown once > 0) ────
   const starEl = $('gh-stars');
   if (starEl && location.protocol.startsWith('http')) {
@@ -627,6 +641,7 @@ const AGENTS_READ = [
   };
   document.querySelectorAll('.copy').forEach(btn => btn.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(btn.dataset.copy); } catch (_) { fallbackCopy(btn.dataset.copy); }
+    track(btn.dataset.label === 'Copy' ? 'copy_cmd' : 'copy_src');
     btn.textContent = 'Copied ✓';
     btn.classList.add('is-copied');
     clearTimeout(btn._t);
@@ -690,6 +705,7 @@ const AGENTS_READ = [
   let opener = null;
   const closeLightbox = () => { if (lightbox.open) lightbox.close(); };
   document.querySelectorAll('a[data-demo]').forEach(link => link.addEventListener('click', e => {
+    track('demo_open');
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !lightbox.showModal) return;   // new tab / plain link
     e.preventDefault();
     opener = link;

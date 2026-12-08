@@ -46,7 +46,7 @@ from cards import CARD_IDS, find_chrome  # noqa: E402
 
 BUNDLE_NAME = "agent-wrapped"
 BUNDLE_EXCLUDE_DIRS = {"__pycache__"}
-BUNDLE_EXCLUDE_FILES = {"build_ko_preview.py", ".DS_Store"}
+BUNDLE_EXCLUDE_FILES = {"build_ko_preview.py", "stats.sh", ".DS_Store"}
 URL_FILES = ("index.html", "run.sh")
 
 PREVIEW_DIR = os.path.join(SITE, "previews")
